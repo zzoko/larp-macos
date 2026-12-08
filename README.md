@@ -1,3 +1,3 @@
 # larp-macos
 
-Incoming.
+Reserved repository for larp-macos.
