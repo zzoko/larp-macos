@@ -1,0 +1,76 @@
+Local (macOS): the menus' mouse cursor points into the letterboxed picture (with 0019's LARP_SCALING=aspect).
+
+Upstream's mouse and keyboard (larp-hle gameinput::menumouse) puts the cursor on the title's menus and map at the
+mouse's position as a share of the window's client area. With 0019 the 16:9 picture is centred in a Mac's 16:10
+window with black bars above and below (at the sides in a wider window), so near the bars the cursor would point a
+bar's height at most away from the item under the mouse (112 of 1664 rows on a 2560x1664 screen). The positions of
+the mouse messages the input side is given (larp-gpu host.rs window_input: moves and button presses) are made the
+point they are in the picture, stretched back over the client area. The wheel's messages (screen positions, of
+which only the turn is read) go as they are, and so does everything without letterboxing or with a picture that
+fills the window. The 1:1 aim reads the mouse's raw counts and is not touched.
+---
+--- a/crates/larp-gpu/src/host.rs	2026-12-09 18:34:33
++++ b/crates/larp-gpu/src/host.rs	2026-12-09 18:34:48
+@@ -12647,6 +12647,7 @@
+     if !letterbox_on() || width == 0 || height == 0 {
+         return (width, height);
+     }
++    PICTURE_ASPECT.store((f64::from(width) / f64::from(height)).to_bits(), Ordering::Relaxed);
+     let Some(window) = window_aspect() else { return (width, height) };
+     let picture = f64::from(width) / f64::from(height);
+     if (window / picture - 1.0).abs() < 0.01 {
+@@ -13218,7 +13219,54 @@
+ /// For the procedure of a window (the title's, through `larp-hle`, or
+ /// ours), after [`alt_enter`]: what the input side made of `message`.
+ pub fn window_input(hwnd: *mut std::ffi::c_void, message: u32, wparam: usize, lparam: isize) -> Option<isize> {
++    // Local (macOS): a mouse position as a point of the letterboxed picture ([`in_picture`]).
++    let lparam = in_picture(hwnd, message, lparam);
+     WINDOW_INPUT.get().and_then(|f| f(hwnd, message, wparam, lparam))
++}
++
++/// Local (macOS): the picture's width over its height, as [`letterboxed`] last sized a swap chain
++/// for it (`f64` bits; 0 before).
++static PICTURE_ASPECT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++
++/// Local (macOS): a mouse message's position in the client area made the point it is in the
++/// picture, stretched back over the whole client area, where the picture is letterboxed
++/// ([`letterboxed`]: centred, bars above and below or at the sides). The input side takes the
++/// position as a share of the client area (the menus' and the map's cursor, `larp-hle`
++/// `gameinput::menumouse`), so it then points where the picture shows things, not off by the
++/// bars. The wheel's messages (screen positions, and only their turn is read) and every other
++/// message, or a picture not letterboxed, go as they are.
++fn in_picture(hwnd: *mut std::ffi::c_void, message: u32, lparam: isize) -> isize {
++    // WM_MOUSEMOVE to WM_MBUTTONDBLCLK, and the X buttons' (WM_MOUSEWHEEL is 0x020A).
++    if !matches!(message, 0x0200..=0x0209 | 0x020B..=0x020D) || !letterbox_on() {
++        return lparam;
++    }
++    let picture = f64::from_bits(PICTURE_ASPECT.load(Ordering::Relaxed));
++    let mut client = RECT::default();
++    // SAFETY: a plain query of a window of this process.
++    if picture <= 0.0 || unsafe { GetClientRect(HWND(hwnd), &mut client) }.is_err() {
++        return lparam;
++    }
++    let (w, h) = (f64::from(client.right - client.left), f64::from(client.bottom - client.top));
++    if w <= 0.0 || h <= 0.0 {
++        return lparam;
++    }
++    let window = w / h;
++    // As [`letterboxed`]: within 1% the picture fills the window.
++    if (window / picture - 1.0).abs() < 0.01 {
++        return lparam;
++    }
++    let x = f64::from((lparam & 0xFFFF) as u16 as i16);
++    let y = f64::from(((lparam >> 16) & 0xFFFF) as u16 as i16);
++    // The picture's share of the client area: all of one side, and the centred part of the other.
++    let (x, y) = if window < picture {
++        let share = window / picture;
++        (x, (y - h * (1.0 - share) / 2.0) / share)
++    } else {
++        let share = picture / window;
++        ((x - w * (1.0 - share) / 2.0) / share, y)
++    };
++    let word = |v: f64| v.round().clamp(-32768.0, 32767.0) as i16 as u16 as isize;
++    (lparam & !0xFFFF_FFFF) | word(x) | (word(y) << 16)
+ }
+ 
+ /// A window of the given client size, owned by its own message thread.

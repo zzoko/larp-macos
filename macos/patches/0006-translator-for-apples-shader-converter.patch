@@ -1,0 +1,1149 @@
+From the earlier macOS port (branch mac, commits 7eab0ad, d0e3e02, c0ee12c, 7df81ce), kept after an audit
+of what those commits held; applied to the original larp source.
+
+The shader translator (larp-shader), for Apple's shader converter and Metal. In one patch because the changes
+share one file (emit/lower.rs). Always on:
+- translated shaders carry a real HASH chunk: D3DMetal looks compiled shaders up by it, and with the stock all-zero
+  hash it hands one shader's code to another
+- a stage's output stores are emitted together (the converter merges them and otherwise uses a value before it is defined)
+By switch (all part of the shader cache's key):
+- LARP_VERTEX_ATTRIBUTES=derived      per-vertex inputs without attributeAtVertex, which the converter refuses
+- LARP_MESH_FOR_METAL=1               mesh outputs ordered and counted to fit Metal's 32768-byte limit
+- LARP_NO_DOUBLES=1                   wave sums of 64-bit floats made in 32 bits ("Unhandled FP64 usage")
+- LARP_PAIRS_WITH_LDS=1               64-lane compute programs as lane pairs ("Wave size ... Must be 32")
+- LARP_ATOMIC64_OLD_BY_LOAD=1         a 64-bit image atomic's old value read by a load in front of it
+- LARP_SPLIT_RGB32=1                  typed accesses through the views of patch 0005
+- LARP_SAMPLE_GRADIENTS=1, LARP_QUAD_READS_WHERE_MADE=1   pixel samples and quad reads where a quad's lanes are
+  apart; OFF in the launcher and not verified here
+---
+diff --git a/crates/larp-shader/src/emit/bitcode/pairs.rs b/crates/larp-shader/src/emit/bitcode/pairs.rs
+--- a/crates/larp-shader/src/emit/bitcode/pairs.rs
++++ b/crates/larp-shader/src/emit/bitcode/pairs.rs
+@@ -176,10 +176,16 @@
+     /// consecutive thread indices, so the waves count themselves: every thread zeroes the
+     /// dword, the group meets, each wave's first lane adds 64 and the wave takes what it
+     /// found. In the entry block, which every thread runs.
+-    pub fn pair_lanes(&mut self, counter: Option<(V, u32, u32)>) -> Result<(), Why> {
++    ///
++    /// `memory`: the program's own group memory and barriers are carried too (see
++    /// [`super::super::lower::pairs_with_lds`]): a store, an atomic and a load at a lane's own
++    /// address are done once per lane of the thread, in the instruction's place, and a barrier
++    /// once, where all lanes are.
++    pub fn pair_lanes(&mut self, counter: Option<(V, u32, u32)>, memory: bool) -> Result<(), Why> {
+         // (no group memory but the counter's)
+         let own = counter.map(|c| c.0);
+-        if (0..self.globals.len()).any(|g| self.globals[g].init.is_none() && own != Some(V::Global(g as u32))) {
++        if !memory
++            && (0..self.globals.len()).any(|g| self.globals[g].init.is_none() && own != Some(V::Global(g as u32))) {
+             return Err(MEMORY);
+         }
+         let (rpo, preds, _) = self.analyze();
+@@ -294,7 +300,7 @@
+         for &b in &rpo {
+             for &i in self.blocks[b].phis.iter().chain(&self.blocks[b].body) {
+                 let inst = &self.insts[i as usize];
+-                if matches!(inst.op, Op::Store(..) | Op::AtomicRmw(..) | Op::CmpXchg(..)) {
++                if !memory && matches!(inst.op, Op::Store(..) | Op::AtomicRmw(..) | Op::CmpXchg(..)) {
+                     return Err(MEMORY);
+                 }
+                 let Some(code) = self.dx_code(i) else { continue };
+@@ -306,7 +312,8 @@
+                     return Err(NOT_KNOWN);
+                 }
+                 match code {
+-                    BARRIER => return Err(MEMORY),
++                    // (a barrier is for every thread of the group: not where only some lanes are)
++                    BARRIER if !memory || head[b].is_some() => return Err(MEMORY),
+                     THREAD_ID | THREAD_ID_IN_GROUP | WAVE_IS_FIRST_LANE | WAVE_LANE_COUNT | WAVE_ALL_EQUAL | QUAD_READ_AT
+                     | QUAD_OP | WAVE_ALL_BIT_COUNT | WAVE_PREFIX_BIT_COUNT => return Err(NOT_KNOWN),
+                     WAVE_ANY | WAVE_ALL | WAVE_BALLOT | WAVE_READ_AT | WAVE_READ_FIRST | WAVE_ACTIVE_OP | WAVE_ACTIVE_BIT
+@@ -677,6 +684,11 @@
+         let code = self.m.dx_code(i);
+         if let (Some(WAVE_LANE_INDEX | FLAT_THREAD_ID), _) = (code, &inst.op) {
+             return Ok(()); // named before (`map`)
++        }
++        if code == Some(BARRIER) {
++            // once for the thread: its two lanes wait together
++            out.push(i);
++            return Ok(());
+         }
+         if let Op::Extract(V::Inst(agg), k) = inst.op
+             && let Some(&halves) = self.ballots.get(&agg)
+diff --git a/crates/larp-shader/src/emit/container.rs b/crates/larp-shader/src/emit/container.rs
+--- a/crates/larp-shader/src/emit/container.rs
++++ b/crates/larp-shader/src/emit/container.rs
+@@ -132,6 +132,79 @@
+     4 * (scalars(vertex) * align(max_vertices) + scalars(primitive) * align(max_primitives))
+ }
+ 
++/// Local (macOS): a mesh shader's vertex output size as Metal measures it
++/// against the same 32 KiB ("Total mesh size (n) exceeds the maximum mesh
++/// size allowed (32768)", n = this times the declared vertices). Apple's
++/// shader converter lays the vertex out as: the clip distances as an array
++/// of floats, the position, then one member per signature element in
++/// element order (a clip distance element once more, as plain floats), and
++/// Metal places each member at a multiple of its own size (4 bytes per
++/// component: a `float3` at a multiple of 12). So the order of the
++/// elements decides the padding. (Ported from the VIctory macOS work,
++/// irc2 patches 0002 and 0003, where it matched every size Metal reported.)
++pub(crate) fn metal_vertex_bytes(vertex: &[SigElement]) -> u64 {
++    let size = |e: &SigElement| 4 * u64::from(e.cols.max(1));
++    let clip: u64 = vertex.iter().filter(|e| e.kind == 6).map(size).sum();
++    let position = if vertex.iter().any(|e| e.kind == 3) {
++        clip.next_multiple_of(16) + 16
++    } else {
++        clip
++    };
++    vertex.iter().filter(|e| e.kind != 3).fold(position, |end, e| {
++        let size = size(e);
++        end.next_multiple_of(size) + size
++    })
++}
++
++/// Puts the vertex elements in an order with the least padding for Metal
++/// ([`metal_vertex_bytes`]): the four-component elements, then the
++/// three-component ones behind as many one- and two-component elements as
++/// bring them to a multiple of 12 bytes, then the rest. Registers (`row`,
++/// `col`) stay, so the pixel stage's inputs still meet them.
++pub(crate) fn metal_vertex_order(vertex: &mut Vec<SigElement>) {
++    let group = |n: u8| -> Vec<SigElement> {
++        vertex
++            .iter()
++            .filter(|e| match n {
++                4 | 3 | 2 => e.cols == n,
++                _ => !matches!(e.cols, 2..=4),
++            })
++            .cloned()
++            .collect()
++    };
++    let (fours, threes, twos, ones) = (group(4), group(3), group(2), group(1));
++    let mut best: Option<(u64, Vec<SigElement>)> = None;
++    for before2 in 0..=twos.len() {
++        for before1 in 0..=ones.len() {
++            // Behind the threes a two wants a multiple of 8: with one of
++            // the ones first, or not.
++            for lead in 0..=usize::from(before1 < ones.len()) {
++                let mut order = fours.clone();
++                order.extend_from_slice(&twos[..before2]);
++                order.extend_from_slice(&ones[..before1]);
++                order.extend_from_slice(&threes);
++                order.extend_from_slice(&ones[before1..before1 + lead]);
++                order.extend_from_slice(&twos[before2..]);
++                order.extend_from_slice(&ones[before1 + lead..]);
++                let bytes = metal_vertex_bytes(&order);
++                if best.as_ref().is_none_or(|b| bytes < b.0) {
++                    best = Some((bytes, order));
++                }
++            }
++        }
++    }
++    if let Some((_, order)) = best {
++        *vertex = order;
++    }
++}
++
++/// Whether mesh outputs are fitted to Metal's rules (`LARP_MESH_FOR_METAL=1`,
++/// part of the shader cache's key): the Mac launchers set it.
++pub(crate) fn mesh_for_metal() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var("LARP_MESH_FOR_METAL").as_deref() == Ok("1"))
++}
++
+ /// A resource bound by register, as `PSV0` lists it.
+ #[derive(Debug, Clone, Copy)]
+ pub(crate) struct Binding {
+diff --git a/crates/larp-shader/src/emit/lower.rs b/crates/larp-shader/src/emit/lower.rs
+--- a/crates/larp-shader/src/emit/lower.rs
++++ b/crates/larp-shader/src/emit/lower.rs
+@@ -283,6 +283,8 @@
+     params: HashMap<Value, (usize, u32)>,
+     user_data: Option<V>,
+     user_reads: BTreeMap<u32, UserData>,
++    derived: BTreeMap<(usize, u8), [V; 3]>,
++    derive_now: bool,
+     /// Table places the code moves halves through
+     /// ([`super::HostShader::half_views`]), as lowered so far, and the
+     /// accesses lowered so.
+@@ -955,6 +957,10 @@
+ thread_local! {
+     /// [`take_live_quads`].
+     static LIVE_QUADS: std::cell::Cell<[u32; 2]> = const { std::cell::Cell::new([0; 2]) };
++    /// Per thread, since [`take_sample_gradients`]: a pixel program's samples with implicit
++    /// derivatives in blocks the lanes of a quad do not run together, made by gradients
++    /// ([`sample_gradients`]), and left as the host's own (a coordinate made in the same block).
++    static SAMPLE_GRADIENTS: std::cell::Cell<[u32; 2]> = const { std::cell::Cell::new([0; 2]) };
+ }
+ 
+ /// The kills of the lowerings on this thread since the last call whose branch a lane takes
+@@ -964,6 +970,13 @@
+     LIVE_QUADS.take()
+ }
+ 
++/// The samples of the lowerings on this thread since the last call that
++/// `LARP_SAMPLE_GRADIENTS` concerns (implicit derivatives, in a block the lanes of a quad
++/// do not run together): those made by gradients, and those left as they were.
++pub fn take_sample_gradients() -> [u32; 2] {
++    SAMPLE_GRADIENTS.take()
++}
++
+ fn need(block: usize) {
+     NEEDS.with_borrow_mut(|n| {
+         if !n.contains(&block) {
+@@ -2095,6 +2108,8 @@
+ thread_local! {
+     /// See [`with_lane_pairs`].
+     static LANE_PAIRS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
++    /// See [`with_pairs_memory`].
++    static PAIRS_MEMORY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+     /// See [`with_quad_mask`].
+     static QUAD_MASK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+ }
+@@ -2124,6 +2139,16 @@
+     r
+ }
+ 
++/// Runs `f` with the lane pairs of [`with_lane_pairs`] taken for a program with group memory
++/// and barriers of its own too ([`pairs_with_lds`]): only for the attempt made last of all, so
++/// that every program an earlier form takes is lowered as before.
++pub(super) fn with_pairs_memory<R>(f: impl FnOnce() -> R) -> R {
++    let was = PAIRS_MEMORY.replace(true);
++    let r = f();
++    PAIRS_MEMORY.set(was);
++    r
++}
++
+ /// Whether an instruction of this name samples with implicit derivatives, which the console
+ /// takes from the lanes of a quad (in a compute program: [`Lower::quad_lanes`]).
+ fn implicit_derivatives(name: &str) -> bool {
+@@ -2613,6 +2638,12 @@
+                 gone_slot = Some(s.lds_dwords);
+                 s.lds_dwords += group.div_ceil(32);
+             }
++            // lane pairs for a program with group memory (`LARP_PAIRS_WITH_LDS`): a dword behind
++            // the program's own for the host waves of a group to count themselves with
++            if LANE_PAIRS.get() && PAIRS_MEMORY.get() && s.lds_dwords > 0 && group > 64 {
++                s.pair_slot = Some(s.lds_dwords);
++                s.lds_dwords += 1;
++            }
+             if console_lanes || one_wave && s.lds_dwords > 0 {
+                 s.wave_size = Some(wave);
+             }
+@@ -2704,6 +2735,8 @@
+             params: x.res.params.iter().map(|&(v, p, d)| (v, (p, d))).collect(),
+             user_data: None,
+             user_reads: BTreeMap::new(),
++            derived: BTreeMap::new(),
++            derive_now: false,
+             half_views: Default::default(),
+             half_accesses: 0,
+             constant_reads: BTreeMap::new(),
+@@ -3272,6 +3305,32 @@
+         let z = self.s.m.i32(0);
+         let lo = self.s.m.select(c, on, lo, z);
+         let hi = self.s.m.select(c, on, hi, z);
++        // Local (macOS): Apple GPUs have no 64-bit floats, and Metal's
++        // converter refuses a program that uses them ("Unhandled FP64
++        // usage"): the pass then never runs. `LARP_NO_DOUBLES=1` sums the
++        // lanes as 32-bit floats instead and widens the sum again.
++        if no_doubles() {
++            self.s.flags |= flags::WAVE_OPS;
++            let f32t = self.s.t.f32;
++            let narrow = self.f64_to_f32_bits(lo, hi);
++            let arg = self.as_float(narrow);
++            let c = self.cur;
++            let (k0, k0b) = (self.s.m.i8(0), self.s.m.i8(0));
++            let mut sum = self.s.op(c, "waveActiveOp.f32", Attr::NoUnwind, f32t, 119, &[arg, k0, k0b]);
++            if self.exchange.is_some() {
++                if !self.all_lanes(self.cur_ir) {
++                    need(self.cur_ir);
++                    return Err("a wave reduction where not every lane runs");
++                }
++                let bits = self.as_int(sum);
++                let (b0, b1) = self.exchange_halves(self.cur, bits);
++                let (f0, f1) = (self.as_float(b0), self.as_float(b1));
++                sum = self.s.m.bin(self.cur, Bin::Add, f0, f1);
++            }
++            let bits = self.as_int(sum);
++            let (r_lo, r_hi) = self.f32_to_f64_bits(bits);
++            return Ok(if high { r_hi } else { r_lo });
++        }
+         self.s.flags |= flags::WAVE_OPS | flags::DOUBLES;
+         let f64t = self.s.m.double();
+         let i32t = self.s.t.i32;
+@@ -3534,7 +3593,7 @@
+             return Err(unsupported(0, "a join made after the joins were filled"));
+         }
+         if LANE_PAIRS.get() {
+-            self.s.pair_lanes(MEETING_MODE).map_err(|w| unsupported(0, w))?;
++            self.s.pair_lanes(MEETING_MODE, PAIRS_MEMORY.get()).map_err(|w| unsupported(0, w))?;
+         }
+         let user_data = self.user_reads.values().copied().collect();
+         self.s.samplers = self.samplers.len() as u32;
+@@ -5997,6 +6056,22 @@
+             // refuse them here if one hangs.
+             self.s.mesh = Some(mesh);
+         }
++        // Local (macOS): Metal measures the vertices its own way
++        // (`metal_vertex_bytes`) and makes no pipeline of a mesh shader
++        // past 32 KiB; D3DMetal then holds a pipeline that does nothing and
++        // the card never finishes a draw with it. One whose vertices are
++        // too large even in their best order (`translate` orders them)
++        // declares as many vertices as fit instead: the last lanes then
++        // write no vertex, and the primitives that name one of those are
++        // culled - a few triangles of a full group missing, not the draw.
++        // (Metal counts the declared vertices rounded up to a multiple of 4.)
++        if super::container::mesh_for_metal() {
++            let room = MESH_OUTPUT_LIMIT / super::container::metal_vertex_bytes(&self.s.outputs).max(1) & !3;
++            if u64::from(mesh.max_vertices) > room {
++                mesh.max_vertices = room as u32;
++                self.s.mesh = Some(mesh);
++            }
++        }
+         let e = self.s.entry;
+         let void = self.s.t.void;
+         let (v, p) = (
+@@ -6111,8 +6186,52 @@
+     /// across y, the diagonal) is that quad operation; any other takes, by this lane's
+     /// position, its own value or that of one such exchange.
+     fn quad_read(&mut self, x: V, pick: [u32; 4]) -> V {
++        self.quad_read_at(self.cur, x, pick)
++    }
++
++    /// [`Self::quad_read`] of the VGPR value `v` (`x` here): with
++    /// [`quad_reads_where_made`], from a block the lanes of a quad do not run together,
++    /// the read is made where `v` was ([`Self::quad_made`]).
++    fn quad_read_of(&mut self, v: Option<Value>, x: V, pick: [u32; 4]) -> V {
++        if quad_reads_where_made()
++            && let Some((at, y)) = v.and_then(|v| self.quad_made(v))
++        {
++            return self.quad_read_at(at, y, pick);
++        }
++        self.quad_read(x, pick)
++    }
++
++    /// Whether the lanes of a quad may be apart in the block being lowered ([`quad_blocks`]).
++    fn quad_apart(&mut self) -> bool {
++        let whole = self.quad_whole.get_or_insert_with(|| quad_blocks(self.x.st));
++        whole.as_ref().is_some_and(|w| !w.get(self.cur_ir).copied().unwrap_or(false))
++    }
++
++    /// Where to read the VGPR value `v` across the quad, for a read asked in a block the
++    /// lanes of a quad do not run together ([`quad_blocks`]): the end of the block that made
++    /// `v`, and `v` there. Every lane that is here came through that block, and so did the
++    /// lanes that left since; where the lanes of a quad run that block together the read sees
++    /// the whole quad. A lane that is not at the read holds `v` from there on the console
++    /// (unless what it ran since wrote the register).
++    /// None where the lanes run this block together (the read is right here), and where
++    /// `v` was made in this block (the read stays here, as the host gives it).
++    fn quad_made(&mut self, v: Value) -> Option<(usize, V)> {
++        if !self.quad_apart() {
++            return None;
++        }
++        let d = *self.def_block.get(&v)?;
++        if d == self.cur_ir {
++            return None;
++        }
++        let at = self.tail[d]?;
++        match self.vals.get(&v) {
++            Some(&Val::I32(y)) => Some((at, y)),
++            _ => None,
++        }
++    }
++
++    fn quad_read_at(&mut self, c: usize, x: V, pick: [u32; 4]) -> V {
+         self.s.flags |= flags::WAVE_OPS;
+-        let c = self.cur;
+         let i32t = self.s.t.i32;
+         if pick.iter().all(|&q| q == pick[0]) {
+             let k = self.s.m.i32(pick[0]);
+@@ -6488,7 +6607,14 @@
+                         ((p & and) | or) ^ xor
+                     }
+                 });
+-                let r = self.quad_read(x, pick);
++                // (the source as its lanes hold it: not where the read gives 0 for lanes
++                // outside EXEC, which is asked of the lanes here)
++                let made = match (guard, addr) {
++                    (Some(_), _) if self.rules.swizzle_exec => None,
++                    (_, Some(Operand::Vector { reg, .. })) => inst.read(Reg::V(*reg)),
++                    _ => None,
++                };
++                let r = self.quad_read_of(made, x, pick);
+                 let reg = dst_reg.ok_or("a swizzle result")?;
+                 self.write(inst, Reg::V(reg), r, guard);
+                 return Ok(());
+@@ -8238,6 +8364,17 @@
+                     let most = self.s.op(c, "binary.i32", Attr::ReadNone, i32t, 39, &[n, shift]);
+                     n = self.s.m.bin(c, Bin::Sub, most, shift);
+                 }
++                // A typed view the host split in three counts three elements
++                // for each of the console's (`split_marker`).
++                if props.0 & 0xFF == 10
++                    && split_rgb32()
++                    && let Some(marker) = self.split_marker(&src)?
++                {
++                    let (marked, _) = self.split_marked(marker);
++                    let three = self.s.m.i32(3);
++                    let third = self.s.m.bin(c, Bin::UDiv, n, three);
++                    n = self.s.m.select(c, marked, third, n);
++                }
+                 let stride = used.map_or(0, |u| u.stride);
+                 let n = if props.0 & 0xFF == 11 && stride > 1 {
+                     let k = self.s.m.i32(stride);
+@@ -9136,6 +9273,61 @@
+         self.s.m.select(c, wrapped, off, biased)
+     }
+ 
++    /// With `LARP_SPLIT_RGB32`: the dword of the host's table of view
++    /// shifts ([`Self::shift_at`]) for the typed buffer view `src` names, in
++    /// the current block. The host makes a typed view of three 32-bit
++    /// channels as a view of one channel with three elements for each
++    /// (a host without the three-channel format, Metal) and says so there
++    /// ([`super::shader::SPLIT_IN_THREE`]). The word of a typed view is its
++    /// slot, from a table too ([`Self::listed`]). None for root views and
++    /// constant descriptors (no typed handle is made of those).
++    fn split_marker(&mut self, src: &Source) -> Result<Option<V>, Why> {
++        let index = match src {
++            Source::Built { .. } | Source::Constant(_) => return Ok(None),
++            Source::Loaded { load, first } => self.heap_index(*load, *first, false)?,
++            Source::Phi { block, args } => self.descriptor_phi(*block, args, false, 8)?,
++            Source::Select { scc, args } => self.select_index(*scc, args, false)?,
++            Source::Fetched { .. } | Source::Lanes { .. } | Source::LanePhi { .. } => {
++                self.lane_heap_index(src, false)?
++            }
++        };
++        Ok(Some(self.shift_at(index)))
++    }
++
++    /// Of a view's [`Self::split_marker`], in the current block: whether
++    /// the view is split in three, and the bits of the fourth channel a
++    /// load of the title's format gives (1.0, or 1 of an integer format).
++    fn split_marked(&mut self, marker: V) -> (V, V) {
++        use super::shader::{SPLIT_IN_THREE, SPLIT_INTEGER};
++        let c = self.cur;
++        let zero = self.s.m.i32(0);
++        let bit = self.s.m.i32(SPLIT_IN_THREE);
++        let has = self.s.m.bin(c, Bin::And, marker, bit);
++        let marked = self.s.m.cmp(c, pred::NE, has, zero);
++        let bit = self.s.m.i32(SPLIT_INTEGER);
++        let has = self.s.m.bin(c, Bin::And, marker, bit);
++        let integer = self.s.m.cmp(c, pred::NE, has, zero);
++        let (one, float_one) = (self.s.m.i32(1), self.s.m.i32(1f32.to_bits()));
++        let w = self.s.m.select(c, integer, one, float_one);
++        (marked, w)
++    }
++
++    /// The element indices of a typed access at `index` through a view
++    /// that may be split in three (`marked`), in the current block: the
++    /// three one-channel elements of element `index` where it is, and
++    /// `index` three times where it is not.
++    fn split_indices(&mut self, index: V, marked: V) -> [V; 3] {
++        let c = self.cur;
++        let (zero, one, two, three) = (self.s.m.i32(0), self.s.m.i32(1), self.s.m.i32(2), self.s.m.i32(3));
++        let by = self.s.m.select(c, marked, three, one);
++        let first = self.s.m.bin(c, Bin::Mul, index, by);
++        let step = self.s.m.select(c, marked, one, zero);
++        let second = self.s.m.bin(c, Bin::Add, first, step);
++        let step = self.s.m.select(c, marked, two, zero);
++        let third = self.s.m.bin(c, Bin::Add, first, step);
++        [first, second, third]
++    }
++
+     /// The heap index of a descriptor that may differ between lanes,
+     /// computed in the current block (or, chosen by control flow, at the
+     /// join).
+@@ -9399,7 +9591,8 @@
+         let Some(&Operand::Vector { reg, .. }) = v.src.first() else {
+             return Err("a DPP operand");
+         };
+-        let x = self.i32_of(inst.read(Reg::V(reg)).ok_or("a DPP operand")?)?;
++        let made = inst.read(Reg::V(reg));
++        let x = self.i32_of(made.ok_or("a DPP operand")?)?;
+         // Quad permutations and DPP8 stay in groups the pixel layout shares.
+         let quad = matches!(dpp, Dpp::Row { ctrl: 0..=0xFF, .. });
+         let mesh_quad = self.s.mesh.is_some() && quad;
+@@ -9414,7 +9607,7 @@
+             _ => None,
+         };
+         if let (Some(pick), Dpp::Row { row_mask: 0xF, bank_mask: 0xF, .. }) = (pixel_quad, dpp) {
+-            return Ok((self.quad_read(x, pick), None));
++            return Ok((self.quad_read_of(made, x, pick), None));
+         }
+         let c = self.cur;
+         let lane = self.lane_index();
+@@ -9492,7 +9685,7 @@
+             }
+         };
+         let mut r = if let Some(pick) = pixel_quad {
+-            self.quad_read(x, pick)
++            self.quad_read_of(made, x, pick)
+         } else if mesh_quad {
+             self.quad_pick(x, src)
+         } else {
+@@ -10526,6 +10719,38 @@
+         Ok((lo, hi))
+     }
+ 
++    /// Widens IEEE-754 binary32 bits to binary64 `(lo, hi)` without host
++    /// 64-bit floats. A subnormal becomes a zero of its sign.
++    fn f32_to_f64_bits(&mut self, b: V) -> (V, V) {
++        let c = self.cur;
++        let k0 = self.s.m.i32(0);
++        let sign_mask = self.s.m.i32(0x8000_0000);
++        let sign = self.s.m.bin(c, Bin::And, b, sign_mask);
++        let k23 = self.s.m.i32(23);
++        let kff = self.s.m.i32(0xFF);
++        let exp = self.s.m.bin(c, Bin::LShr, b, k23);
++        let exp = self.s.m.bin(c, Bin::And, exp, kff);
++        let frac_mask = self.s.m.i32(0x007F_FFFF);
++        let frac = self.s.m.bin(c, Bin::And, b, frac_mask);
++        let k3 = self.s.m.i32(3);
++        let k29 = self.s.m.i32(29);
++        let frac_hi = self.s.m.bin(c, Bin::LShr, frac, k3);
++        let frac_lo = self.s.m.bin(c, Bin::Shl, frac, k29);
++        let k896 = self.s.m.i32(896);
++        let k7ff = self.s.m.i32(0x7FF);
++        let wide = self.s.m.bin(c, Bin::Add, exp, k896);
++        let top = self.s.m.cmp(c, pred::EQ, exp, kff);
++        let wide = self.s.m.select(c, top, k7ff, wide);
++        let k20 = self.s.m.i32(20);
++        let wide = self.s.m.bin(c, Bin::Shl, wide, k20);
++        let hi = self.s.m.bin(c, Bin::Or, sign, wide);
++        let hi = self.s.m.bin(c, Bin::Or, hi, frac_hi);
++        let none = self.s.m.cmp(c, pred::EQ, exp, k0);
++        let hi = self.s.m.select(c, none, sign, hi);
++        let lo = self.s.m.select(c, none, k0, frac_lo);
++        (lo, hi)
++    }
++
+     /// Converts IEEE-754 binary64 `(lo, hi)` to binary32 bits with round-to-nearest-even,
+     /// without requiring host `DOUBLES` (`f64`) support.
+     fn f64_to_f32_bits(&mut self, lo: V, hi: V) -> V {
+@@ -11919,6 +12144,7 @@
+                 }),
+             _ => None,
+         };
++        self.derive_now = self.per_vertex(attribute.row);
+         let f16 = name.ends_with("_f16");
+         // The evaluated channel plus `add`, as a float.
+         let total = |l: &mut Self, row: u8, ch: u8| -> Result<V, Why> {
+@@ -12014,8 +12240,21 @@
+         let (id, col) = self
+             .find_input(row, ch)
+             .ok_or("an input the signature lacks")?;
++        // (`row` may be another attribute's after 16-bit packing: the
++        // attribute being read decides, `derive_now`; an element already
++        // derived for another attribute stays so.)
++        let e = &self.s.inputs[id];
++        let derive = derived_vertices()
++            && e.comp == 9
++            && (self.derive_now || (e.interp == 2 && e.usage != 0 && self.derived.keys().any(|k| k.0 == id)));
++        if derive && matches!(eval, Eval::Mode(1)) {
++            // The provoking vertex of an element that is interpolated here.
++            let v0 = self.vertex_input(id, col, 0);
++            return Ok(self.as_int(v0));
++        }
+         let mode = match eval {
+             Eval::Mode(mode) => mode,
++            Eval::Weights { .. } if derive => 2,
+             Eval::Weights { .. } => 1,
+         };
+         let e = &mut self.s.inputs[id];
+@@ -12048,6 +12287,11 @@
+     /// Vertex `k` (0 the provoking vertex, as `barycentric` orders them)
+     /// of a constant input element's channel, as a float.
+     fn vertex_input(&mut self, id: usize, col: u8, k: u8) -> V {
++        if derived_vertices() && self.s.inputs[id].comp == 9 {
++            if let Some(v) = self.derived_vertex(id, col, k) {
++                return v;
++            }
++        }
+         let e = &mut self.s.inputs[id];
+         e.usage |= 1 << col;
+         let int = e.comp != 9;
+@@ -12079,6 +12323,61 @@
+         }
+     }
+ 
++    /// Local (macOS): vertex `k` of a float input element's channel without
++    /// `attributeAtVertex`, which Apple's shader converter refuses ("IR
++    /// contains unsupported instruction"; D3DMetal then makes the pipeline a
++    /// no-op and faults drawing a mesh pipeline that is one). The element is
++    /// declared with plain perspective interpolation instead of constant:
++    /// then A = v0 + b1 (v1 - v0) + b2 (v2 - v0) with SV_Barycentrics' y and
++    /// z at every pixel, so the differences between neighbouring pixels obey
++    /// the same equation, and the screen derivatives of A, b1 and b2 give
++    /// v1 - v0 and v2 - v0 by Cramer's rule; v0 follows. All in the entry
++    /// block, where derivatives are defined.
++    fn derived_vertex(&mut self, id: usize, col: u8, k: u8) -> Option<V> {
++        if !self.derived.contains_key(&(id, col)) {
++            let entry = self.s.entry;
++            let f32 = self.s.t.f32;
++            let mut b = [None; 2];
++            for (index, w) in b.iter_mut().enumerate() {
++                match self.barycentric(Barycentric::PerspectiveCenter, index as u8) {
++                    Val::I32(x) => *w = Some(self.s.m.cast(entry, Cast::Bitcast, x, f32)),
++                    _ => return None,
++                }
++            }
++            let (b1, b2) = (b[0]?, b[1]?);
++            self.s.inputs[id].interp = 2;
++            let a = match self.load_any_input(id, col) {
++                Val::I32(x) => self.s.m.cast(entry, Cast::Bitcast, x, f32),
++                _ => return None,
++            };
++            let mut d = |this: &mut Self, x: V, opcode: u32| {
++                this.s.op(entry, "unary.f32", Attr::ReadNone, f32, opcode, &[x])
++            };
++            // DerivCoarseX 83, DerivCoarseY 84.
++            let (ax, ay) = (d(self, a, 83), d(self, a, 84));
++            let (b1x, b1y) = (d(self, b1, 83), d(self, b1, 84));
++            let (b2x, b2y) = (d(self, b2, 83), d(self, b2, 84));
++            let m = &mut self.s.m;
++            let mut cross = |m: &mut _, p: V, q: V, r: V, t: V| {
++                let m: &mut super::bitcode::Module = m;
++                let (pq, rt) = (m.bin(entry, Bin::Mul, p, q), m.bin(entry, Bin::Mul, r, t));
++                m.bin(entry, Bin::Sub, pq, rt)
++            };
++            let det = cross(m, b1x, b2y, b2x, b1y);
++            let n1 = cross(m, ax, b2y, b2x, ay);
++            let n2 = cross(m, b1x, ay, ax, b1y);
++            let d1 = m.bin(entry, Bin::SDiv, n1, det);
++            let d2 = m.bin(entry, Bin::SDiv, n2, det);
++            let (w1, w2) = (m.bin(entry, Bin::Mul, b1, d1), m.bin(entry, Bin::Mul, b2, d2));
++            let v0 = m.bin(entry, Bin::Sub, a, w1);
++            let v0 = m.bin(entry, Bin::Sub, v0, w2);
++            let v1 = m.bin(entry, Bin::Add, v0, d1);
++            let v2 = m.bin(entry, Bin::Add, v0, d2);
++            self.derived.insert((id, col), [v0, v1, v2]);
++        }
++        self.derived.get(&(id, col)).map(|v| v[usize::from(k.min(2))])
++    }
++
+     /// `x` (an f16 in the low bits) as the low half of VGPR `reg`: 16-bit
+     /// results keep the register's high half (GFX10).
+     fn low_half(&mut self, inst: &Inst, reg: u8, x: V) -> V {
+@@ -12234,7 +12533,7 @@
+                 } else {
+                     vals[1]
+                 };
+-                args.extend(cs);
++                args.extend(cs.iter().copied());
+                 args.extend([comparand, value]);
+                 let intrinsic = if wide {
+                     "atomicCompareExchange.i64"
+@@ -12244,7 +12543,7 @@
+                 (intrinsic, 79)
+             } else {
+                 args.push(self.s.m.i32(code));
+-                args.extend(cs);
++                args.extend(cs.iter().copied());
+                 args.push(value);
+                 (
+                     if wide {
+@@ -12255,10 +12554,35 @@
+                     78,
+                 )
+             };
++            // Local (macOS): Metal's 64-bit texture atomics give no result, and Apple's
++            // converter refuses a program that reads one (`IR contains unsupported
++            // instruction: "dx.op.atomicBinOp.i64"`; it takes the same call with its result
++            // unread). `LARP_ATOMIC64_OLD_BY_LOAD=1` reads the texel as two dwords in front of
++            // the operation and gives that as the old value: what is stored stays atomic, the
++            // value handed back is the one from just before instead of the exchanged one.
++            let by_load = wide && !compare && cache.glc && atomic64_old_by_load();
++            let loads = if by_load {
++                self.s.flags |= flags::TYPED_UAV_LOADS;
++                Some(self.handle(site, src, false, (kind | 0x1000, 0x405))?)
++            } else {
++                None
++            };
+             let at = self.begin_guarded(guard);
++            let before = loads.map(|h| {
++                let i32t = self.s.t.i32;
++                let ret = self.s.m.named_struct("dx.types.ResRet.i32", vec![i32t; 5]);
++                let mut args = vec![h, iu];
++                args.extend(cs.iter().copied());
++                args.extend([iu, iu, iu]);
++                let texel = self.s.op(self.cur, "textureLoad.i32", Attr::ReadOnly, ret, 66, &args);
++                let lo = self.s.m.extract(self.cur, texel, 0);
++                let hi = self.s.m.extract(self.cur, texel, 1);
++                self.join64(lo, hi)
++            });
+             let r = self
+                 .s
+                 .op(self.cur, intrinsic, Attr::NoUnwind, ty, opcode, &args);
++            let r = before.unwrap_or(r);
+             if cache.glc {
+                 let old = self.end_guarded(at, &[(r, original)])[0];
+                 if wide {
+@@ -12569,9 +12893,65 @@
+                     l.as_float(bias)
+                 })
+             };
++            // `sample_gradients`: the coordinate VGPRs of the lanes across x and across y
++            // of this lane's quad, read where those were made ([`Self::quad_made`]), for a
++            // sample in a block the lanes of a quad do not run together. None where they
++            // do, and where a coordinate was made in the sample's own block (the sample is
++            // then the host's own, as before).
++            let across: Option<[Vec<V>; 2]> = if matches!(op, 60 | 61) && self.s.pixel && sample_gradients() && self.quad_apart() {
++                let mut lanes: [Vec<V>; 2] = Default::default();
++                let mut all = true;
++                for j in 0..coord_regs {
++                    let made = regs
++                        .get(coord_base + j)
++                        .and_then(|&r| inst.read(Reg::V(r)))
++                        .and_then(|v| self.quad_made(v));
++                    let Some((at, y)) = made else {
++                        all = false;
++                        break;
++                    };
++                    self.s.flags |= flags::WAVE_OPS;
++                    let i32t = self.s.t.i32;
++                    for (axis, l) in lanes.iter_mut().enumerate() {
++                        // QuadReadAcrossX (0), QuadReadAcrossY (1)
++                        let k = self.s.m.i8(axis as u8);
++                        l.push(self.s.op(at, "quadOp.i32", Attr::NoUnwind, i32t, 123, &[y, k]));
++                    }
++                }
++                SAMPLE_GRADIENTS.with(|n| {
++                    let [made, left] = n.get();
++                    n.set(if all { [made + 1, left] } else { [made, left + 1] });
++                });
++                all.then_some(lanes)
++            } else {
++                None
++            };
+             // The operation and its opcode, or none where the reads are made here (a gather at a
+             // level).
+             let call: Option<(&'static str, u32)> = match op {
++                // `sample_gradients`: the level and the footprint from the differences to the
++                // quad's lanes across x and across y, as the compute form below takes them
++                // (their sign is that of the lane's side of the quad, which changes neither).
++                60 | 61 if across.is_some() => {
++                    let [ax, ay] = across.expect("checked").map(|raw| make_coords(self, &raw));
++                    let bias = if op == 61 { Some(read_bias(self)?) } else { None };
++                    let scale = bias.map(|b| self.unary(21, b)); // 2^bias (Exp is base 2)
++                    let mut g = vec![fu; 6];
++                    for k in 0..if kind == 5 { 3 } else { spatial } {
++                        let mut dx = self.s.m.bin(c, Bin::Sub, ax[k], cs[k]);
++                        let mut dy = self.s.m.bin(c, Bin::Sub, ay[k], cs[k]);
++                        if let Some(s) = scale {
++                            dx = self.s.m.bin(c, Bin::Mul, dx, s);
++                            dy = self.s.m.bin(c, Bin::Mul, dy, s);
++                        }
++                        g[k] = dx;
++                        g[3 + k] = dy;
++                    }
++                    args.extend(&os);
++                    args.extend(g);
++                    args.push(clamp);
++                    Some(("sampleGrad.f32", 63))
++                }
+                 // A compute program: the console runs it in whole-quad mode and its sampler takes
+                 // the derivatives from the lanes of each quad (lanes 4k..4k+3, in the order top
+                 // left, top right, bottom left, bottom right). The host's compute programs have
+@@ -13029,6 +13409,17 @@
+         // ([`super::HostShader::half_views`]).
+         let half = if typed { self.half_place(src, inst) } else { None };
+         let halves = half.is_some();
++        // A typed access through a view the host may have split in three
++        // (`LARP_SPLIT_RGB32`, [`Self::split_marker`]): whether it is, and
++        // its fourth channel.
++        let split = if typed && format.is_none() && split_rgb32() {
++            match self.split_marker(src)? {
++                Some(marker) => Some(self.split_marked(marker)),
++                None => None,
++            }
++        } else {
++            None
++        };
+         let (base, extra) = self.built_offset(src)?;
+         if base != 0 {
+             let b = self.s.m.i32(base);
+@@ -13323,9 +13714,29 @@
+             if !typed {
+                 args.push(self.s.m.i32(4));
+             }
++            // Through a view split in three: the first channel to the
++            // element's first one-channel element (the store as it is, at
++            // three times its index), then the second and third to the two
++            // that follow; the fourth has no place in the title's format.
++            let mut rest = None;
++            if let Some((marked, _)) = split {
++                let at = self.split_indices(args[1], marked);
++                args[1] = at[0];
++                rest = Some((marked, at, [args[4], args[5]]));
++            }
+             let at = self.begin_guarded(guard);
+             let void = self.s.t.void;
+             self.s.op(self.cur, name, Attr::NoUnwind, void, op, &args);
++            if let Some((marked, indices, values)) = rest {
++                let inner = self.begin_guarded(Some(marked));
++                for k in 0..2 {
++                    let mut more = args.clone();
++                    more[1] = indices[k + 1];
++                    more[3..7].fill(values[k]);
++                    self.s.op(self.cur, name, Attr::NoUnwind, void, op, &more);
++                }
++                self.end_guarded(inner, &[]);
++            }
+             self.end_guarded(at, &[]);
+             return Ok(());
+         }
+@@ -13342,6 +13753,9 @@
+             }
+             return Ok(());
+         }
++        // The channels of a typed load through a view that may be split in
++        // three (`split`), in place of those of `r`.
++        let mut channels: Vec<V> = Vec::new();
+         let r = if typed {
+             if *offen || matches!(off, V::Inst(_)) || *offset != 0 {
+                 return Err("a typed buffer load at an offset");
+@@ -13350,25 +13764,41 @@
+                 self.s.flags |= flags::TYPED_UAV_LOADS;
+             }
+             let index = index.unwrap_or(self.s.m.i32(0));
+-            if let Some(place) = half {
++            // Through a view split in three, the element's channels are
++            // the first channel of three elements ([`Self::split_indices`]).
++            let indices = split.map(|(marked, _)| self.split_indices(index, marked));
++            let index = indices.map_or(index, |i| i[0]);
++            let (h, name, ret) = if let Some(place) = half {
+                 // Unsigned integers.
+                 self.half_views.insert(place);
+                 self.half_accesses += 1;
+                 let h = self.handle(site, src, false, (10 | u, 0x405))?;
+                 let i32t = self.s.t.i32;
+                 let ret = self.s.m.named_struct("dx.types.ResRet.i32", vec![i32t; 5]);
+-                self.s.op(c, "bufferLoad.i32", Attr::ReadOnly, ret, 68, &[h, index, iu])
++                (h, "bufferLoad.i32", ret)
+             } else {
+                 let h = self.handle(site, src, false, (10 | u, 0x409))?;
+-                self.s.op(
+-                    c,
+-                    "bufferLoad.f32",
+-                    Attr::ReadOnly,
+-                    self.s.t.res_ret,
+-                    68,
+-                    &[h, index, iu],
+-                )
++                (h, "bufferLoad.f32", self.s.t.res_ret)
++            };
++            let r = self.s.op(c, name, Attr::ReadOnly, ret, 68, &[h, index, iu]);
++            if let (Some(indices), Some((marked, w))) = (indices, split) {
++                let w = if halves { w } else { self.as_float(w) };
++                for k in 0..count {
++                    let whole = self.s.m.extract(c, r, k);
++                    let x = match k {
++                        0 => whole,
++                        3 => self.s.m.select(c, marked, w, whole),
++                        _ => {
++                            let at = indices[k as usize];
++                            let one = self.s.op(c, name, Attr::ReadOnly, ret, 68, &[h, at, iu]);
++                            let one = self.s.m.extract(c, one, 0);
++                            self.s.m.select(c, marked, one, whole)
++                        }
++                    };
++                    channels.push(x);
++                }
+             }
++            r
+         } else {
+             let mask = self.s.m.i8((1u8 << count) - 1);
+             let align = self.s.m.i32(4);
+@@ -13397,7 +13827,10 @@
+             for k in 0..count.div_ceil(2) {
+                 let mut x = None;
+                 for ch in (2 * k..(2 * k + 2).min(count)).rev() {
+-                    let f = self.s.m.extract(c, r, ch);
++                    let f = match channels.get(ch as usize) {
++                        Some(&x) => x,
++                        None => self.s.m.extract(c, r, ch),
++                    };
+                     let h = if halves {
+                         let low = self.s.m.i32(0xffff);
+                         self.s.m.bin(c, Bin::And, f, low)
+@@ -13418,7 +13851,10 @@
+             return Ok(());
+         }
+         for k in 0..count {
+-            let x = self.s.m.extract(c, r, k);
++            let x = match channels.get(k as usize) {
++                Some(&x) => x,
++                None => self.s.m.extract(c, r, k),
++            };
+             // (Integers already where the load moved halves.)
+             let x = if halves { x } else { self.as_int(x) };
+             self.write(inst, Reg::V(reg + k as u8), x, guard);
+@@ -13621,6 +14057,15 @@
+             (true, false) => ("storeVertexOutput", 171),
+             (true, true) => ("storePrimitiveOutput", 172),
+         };
++        // Local (macOS): every value first, then the stores with nothing
++        // between them. Apple's shader converter gathers the component
++        // stores of one element into one vector write placed at the first
++        // of them; a value computed between two of them (the f16
++        // conversion of a later component) is then used before it is
++        // defined, and Metal's compiler service faults on that function
++        // once the pixel shader reads the element (the pipeline becomes a
++        // no-op in D3DMetal).
++        let mut ready = Vec::with_capacity(stores.len());
+         for (id, col, value, half) in stores {
+             let mut x = self.i32_of(value)?;
+             if let Some(high) = half {
+@@ -13649,15 +14094,17 @@
+                 }
+                 _ => (".i32", x),
+             };
++            ready.push((id, col, suffix, x));
++        }
++        let thread = mesh.then(|| self.mesh_thread());
++        for (id, col, suffix, x) in ready {
+             let mut args = vec![
+                 self.s.m.i32(id as u32),
+                 self.s.m.i32(0),
+                 self.s.m.i8(col),
+                 x,
+             ];
+-            if mesh {
+-                args.push(self.mesh_thread());
+-            }
++            args.extend(thread);
+             let void = self.s.t.void;
+             self.s.op(
+                 self.cur,
+@@ -14282,6 +14729,69 @@
+ 
+ /// The DXIL interpolation mode of a kind of barycentrics (none for the
+ /// pull model).
++/// Whether sums of 64-bit floats are made in 32 bits (`LARP_NO_DOUBLES=1`,
++/// part of the shader cache's key): for a host without them.
++fn no_doubles() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var("LARP_NO_DOUBLES").as_deref() == Ok("1"))
++}
++
++/// Whether a console wave64 compute program that every other form leaves at 64 lanes on a
++/// host of 32-lane waves is tried as lane pairs with its group memory and barriers carried
++/// (`LARP_PAIRS_WITH_LDS=1`, part of the shader cache's key). Local (macOS): Apple's shader
++/// converter refuses `WaveSize(64)` ("Wave size is not supported. Must be 32."), so such a
++/// program's pipeline is never made and its pass is missing. With two console lanes to a
++/// host thread a host wave is a whole console wave, and what the console's lanes share
++/// through LDS inside one wave without a barrier keeps its order: each instruction's store,
++/// atomic or load is done for the thread's two lanes where the instruction stands.
++pub(super) fn pairs_with_lds() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var("LARP_PAIRS_WITH_LDS").as_deref() == Ok("1"))
++}
++
++/// Whether the old value of a 64-bit image atomic is read by a load in front of it
++/// (`LARP_ATOMIC64_OLD_BY_LOAD=1`, part of the shader cache's key): for a host whose 64-bit
++/// texture atomics return nothing (Metal).
++fn atomic64_old_by_load() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var("LARP_ATOMIC64_OLD_BY_LOAD").as_deref() == Ok("1"))
++}
++
++/// Whether a pixel program's samples with implicit derivatives, in blocks the lanes of a
++/// quad do not run together, are made by gradients taken where they do
++/// (`LARP_SAMPLE_GRADIENTS=1`, part of the shader cache's key): for a host whose sampler
++/// reads nothing from a quad lane that is not at the sample (measured on an Apple M5: such
++/// a lane gives coordinates of 0, so the level is that of a huge footprint; the console
++/// reads the lane's register, which holds the coordinates it made before the branch).
++fn sample_gradients() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var("LARP_SAMPLE_GRADIENTS").as_deref() == Ok("1"))
++}
++
++/// Whether a pixel program's reads across its quad (`ds_swizzle`, DPP quad permutations),
++/// in blocks the lanes of a quad do not run together, are made where the value read was
++/// made (`LARP_QUAD_READS_WHERE_MADE=1`, part of the shader cache's key): for the hosts of
++/// [`sample_gradients`], whose quad operations give nothing of a lane that is not there.
++fn quad_reads_where_made() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var("LARP_QUAD_READS_WHERE_MADE").as_deref() == Ok("1"))
++}
++
++/// Whether typed buffer accesses ask the host's table whether their view is one of three
++/// 32-bit channels made as a view of one, and then read and write its elements channel by
++/// channel (`LARP_SPLIT_RGB32=1`, part of the shader cache's key; `larp-gpu` reads it too and
++/// makes the views so): for a host without typed buffers of three 32-bit channels (Metal,
++/// where D3DMetal makes them of two and every element is read at the wrong bytes).
++fn split_rgb32() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var("LARP_SPLIT_RGB32").as_deref() == Ok("1"))
++}
++
++fn derived_vertices() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var_os("LARP_VERTEX_ATTRIBUTES").is_some_and(|v| v == "derived"))
++}
++
+ fn interp_mode(kind: Barycentric) -> Option<u8> {
+     Some(match kind {
+         Barycentric::PerspectiveCenter => 2,
+diff --git a/crates/larp-shader/src/emit/mod.rs b/crates/larp-shader/src/emit/mod.rs
+--- a/crates/larp-shader/src/emit/mod.rs
++++ b/crates/larp-shader/src/emit/mod.rs
+@@ -120,10 +120,10 @@
+ use crate::{ShaderError, io, ir, resource, structure};
+ 
+ pub use sampler::StaticSampler;
+-pub use lower::{host_uses_wave32, set_host_max_wave};
++pub use lower::{host_uses_wave32, set_host_max_wave, take_sample_gradients};
+ pub use rect::rect_list_gs;
+ pub use shader::{
+-    BYTES_IN_HEAP, CONSTANTS_IN_HEAP, CONSTANTS_REACH, MEMORY_FAULTS, MEMORY_PAGES, ROOT_CBV_SPACE, SAMPLER_SPACE, SLOT_FAULTS, SLOT_MEMORY, SLOT_SHIFTS, SLOT_STRIDES,
++    BYTES_IN_HEAP, CONSTANTS_IN_HEAP, CONSTANTS_REACH, MEMORY_FAULTS, MEMORY_PAGES, ROOT_CBV_SPACE, SAMPLER_SPACE, SLOT_FAULTS, SLOT_MEMORY, SLOT_SHIFTS, SLOT_STRIDES, SPLIT_IN_THREE, SPLIT_INTEGER,
+     SLOT_STRIDES_COUNT, SLOT_TABLES, USER_DATA_SPACE, USER_GROUP_BASE, USER_MEMORY_BASE, USER_QUAD_MASK,
+     USER_VIEW_ADDRESS, USER_VIEW_BIAS, heap_view_slot, set_view_heap_limit, set_view_title_limit, view_heap_limit, view_title_limit,
+ };
+@@ -723,6 +723,15 @@
+                 return again.map(|(shader, _)| shader);
+             }
+         }
++        // `LARP_PAIRS_WITH_LDS=1` (local, macOS): a program still at 64 lanes, which Apple's
++        // converter refuses outright, as lane pairs with its group memory carried
++        // ([`lower::pairs_with_lds`]).
++        if lower::pairs_with_lds() {
++            let paired = lower::with_pairs_memory(|| lane_pairs(c, native, p));
++            if done(&paired) {
++                return paired.map(|(shader, _)| shader);
++            }
++        }
+     }
+     // SCC of a mask operation joined with a scalar test behind a per-lane skip (the 32-lane
+     // trace programs): right once the wave takes that skip together ([`widen`]; the
+@@ -963,6 +972,18 @@
+         }
+         _ => 0,
+     };
++    // Local (macOS): a mesh shader whose vertices pass Metal's 32 KiB at
++    // the lane count only for the padding between their elements gets the
++    // elements in the order that has (next to) none.
++    let mut outputs = outputs;
++    if container::mesh_for_metal()
++        && let crate::native::StageIo::Ms(ms) = &native.io
++    {
++        let lanes = u64::from(ms.max_vertices.min(ms.threads).max(1));
++        if container::metal_vertex_bytes(&outputs) * lanes > container::MESH_OUTPUT_LIMIT {
++            container::metal_vertex_order(&mut outputs);
++        }
++    }
+     let parts = lower::Parts {
+         native,
+         p,
+diff --git a/crates/larp-shader/src/emit/shader.rs b/crates/larp-shader/src/emit/shader.rs
+--- a/crates/larp-shader/src/emit/shader.rs
++++ b/crates/larp-shader/src/emit/shader.rs
+@@ -42,6 +42,19 @@
+ /// dword for it ([`USER_VIEW_BIAS`]).
+ pub const SLOT_SHIFTS: u8 = 253;
+ 
++/// In a dword of the [`SLOT_SHIFTS`] buffer, with `LARP_SPLIT_RGB32=1`: the
++/// slot's view is a typed one the title made of three 32-bit channels
++/// (R32G32B32), which the host made as a view of one 32-bit channel with
++/// three elements for each of the title's, from the same byte. A host
++/// without the three-channel typed buffer (Metal: D3DMetal makes it of two
++/// channels) then reads the title's bytes; the shader's typed accesses read
++/// and write elements `3 i`, `3 i + 1` and `3 i + 2` for the channels of
++/// element `i`. No raw view has it (their shifts are below 16).
++pub const SPLIT_IN_THREE: u32 = 0x80;
++/// With [`SPLIT_IN_THREE`]: the title's format is an integer one, whose
++/// absent fourth channel reads 1 (a float one's reads 1.0).
++pub const SPLIT_INTEGER: u32 = 1;
++
+ /// `t<SLOT_TABLES>` in [`ROOT_CBV_SPACE`] is a raw buffer of host view
+ /// slots the host binds for the stage: a view table's user-data dword is
+ /// the byte offset of the table's list there times 8, and the descriptor at
+@@ -294,6 +307,9 @@
+     pub wave_size: Option<u32>,
+     /// Thread-group shared memory, in dwords.
+     pub lds_dwords: u32,
++    /// Lane pairs with group memory (`LARP_PAIRS_WITH_LDS`): the dword behind the program's
++    /// own from which a group's host waves take their console wave's number.
++    pub pair_slot: Option<u32>,
+     lds: Option<V>,
+     main: V,
+     pub entry: usize,
+@@ -379,6 +395,7 @@
+             ordered_views: false,
+             threads: None,
+             wave_size: None,
++            pair_slot: None,
+             lds_dwords: 0,
+             lds: None,
+             main,
+@@ -392,19 +409,30 @@
+     /// width that is a multiple of the wave size, so the host fills its waves). A group of
+     /// several console waves gets one dword of group memory, from which its host waves take
+     /// their console wave's number behind a group barrier of `mode` in the entry block.
+-    pub fn pair_lanes(&mut self, mode: u32) -> Result<(), &'static str> {
++    ///
++    /// `memory`: a program with group memory of its own is taken too (`pair_slot` is then the
++    /// dword the lowering kept behind it for the waves' count).
++    pub fn pair_lanes(&mut self, mode: u32, memory: bool) -> Result<(), &'static str> {
+         let threads = self.threads.map(|t| t.iter().product::<u32>());
+         let group = match (threads, self.wave_size, self.mesh) {
+             (Some(g), Some(64), None) if g % 64 == 0 && self.lds_dwords == 0 && self.lds.is_none() => g,
++            // (`LARP_PAIRS_WITH_LDS`: with the program's group memory, the counter's dword behind it)
++            (Some(g), Some(64), None) if g % 64 == 0 && (g == 64 || self.pair_slot.is_some()) && memory => g,
+             _ => return Err("lane pairs: not a compute program of whole 64-lane waves without group memory"),
+         };
+         let counter = if group > 64 {
+-            self.lds_dwords = 1;
+-            Some((self.lds(), 0, mode))
++            let slot = match self.pair_slot {
++                Some(slot) if memory => slot,
++                _ => {
++                    self.lds_dwords = 1;
++                    0
++                }
++            };
++            Some((self.lds(), slot, mode))
+         } else {
+             None
+         };
+-        self.m.pair_lanes(counter)?;
++        self.m.pair_lanes(counter, memory)?;
+         self.threads = Some([group / 2, 1, 1]);
+         self.wave_size = Some(32);
+         self.flags |= flags::WAVE_OPS;
+@@ -1145,8 +1173,14 @@
+             threads: self.host_threads().unwrap_or_default(),
+             wave_size: self.wave_size,
+         });
+-        let hash = [0u8; 20];
+         let psg1 = container::signature(&self.prims, false);
++        // D3DMetal uses the HASH chunk when looking up compiled shaders.
++        let mut hash = [0u8; 20];
++        let mut bytes = Vec::new();
++        for part in [&sfi0[..], &isg1, &osg1, &psg1, &psv0, &dxil] {
++            bytes.extend_from_slice(part);
++        }
++        hash[4..].copy_from_slice(&container::hash(&bytes));
+         let mut parts: Vec<(&[u8; 4], &[u8])> =
+             vec![(b"SFI0", &sfi0), (b"ISG1", &isg1), (b"OSG1", &osg1)];
+         if self.mesh.is_some() {
+diff --git a/crates/larp-shader/src/lib.rs b/crates/larp-shader/src/lib.rs
+--- a/crates/larp-shader/src/lib.rs
++++ b/crates/larp-shader/src/lib.rs
+@@ -89,8 +89,16 @@
+ /// The switches the translation of a shader reads (`LARP_...`): part of
+ /// what a kept translation was made with.
+ pub const SWITCHES: &[&str] = &[
++    "LARP_ATOMIC64_OLD_BY_LOAD",
+     "LARP_LOOP_REPORT",
+     "LARP_MESH_EDGE_FLAGS",
++    "LARP_MESH_FOR_METAL",
++    "LARP_NO_DOUBLES",
++    "LARP_PAIRS_WITH_LDS",
++    "LARP_QUAD_READS_WHERE_MADE",
++    "LARP_SAMPLE_GRADIENTS",
++    "LARP_VERTEX_ATTRIBUTES",
+     "LARP_SHADER_LOOP_LIMIT",
+     "LARP_SHADER_OPT",
++    "LARP_SPLIT_RGB32",
+ ];

@@ -1,0 +1,51 @@
+Local (macOS): the keyboard no longer stays frozen after a stall of the title.
+
+The title walks the keyboard's readings with GetNextReading from the last one it took. larp kept 32 readings a
+device; after a stall (a frame reset from the layer's menu, the process paused) the title's reference had left
+them, larp answered REFERENCE_TOO_OLD, and the title asked again from the same reference every frame: input
+stayed as it was, the key held last held for good. Now 1024 readings are kept, and a forward walk from a
+reference too old is given the oldest kept reading (said once in the log), from which the title catches up.
+---
+--- a/crates/larp-hle/src/modules/gameinput.rs	2026-12-07 04:57:39
++++ b/crates/larp-hle/src/modules/gameinput.rs	2026-12-07 04:57:39
+@@ -65,7 +65,9 @@
+ const DEVICES: usize = PADS + 2;
+ 
+ /// Readings kept per device for next/previous lookups.
+-const HISTORY: usize = 32;
++// Local (macOS): 1024 (was 32). A stall of the title (a frame reset from the layer's menu, the
++// process paused) let more changes pile up than 32, and its walk of readings lost its place.
++const HISTORY: usize = 1024;
+ const POLL: Duration = Duration::from_millis(8);
+ 
+ /// The keyboard's stand-in gamepad (virtual key, button); README lists it.
+@@ -945,11 +947,25 @@
+     }
+     let state = hub.state();
+     let history = &state.slots[index].history;
+-    if history
+-        .front()
+-        .is_none_or(|oldest| reference.sequence < oldest.sequence)
+-    {
++    let Some(oldest) = history.front() else {
++        stats::failed(Some(index), true);
++        return fail(out, REFERENCE_TOO_OLD);
++    };
++    if reference.sequence < oldest.sequence {
+         stats::failed(Some(index), true);
++        // Local (macOS): the title walks the keyboard's readings from the last one it took and,
++        // told its reference is too old, asks again from the same one, every frame: the
++        // keyboard (and the key held last) stayed as it was for good. Walking forward, it is
++        // given the oldest reading kept instead, and it catches up from there.
++        if forward {
++            static SAID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++            if !SAID.swap(true, Ordering::Relaxed) {
++                tracing::warn!("input: the title's reading reference was older than the readings kept; it goes on from the oldest kept (said once)");
++            }
++            let found = history.iter().find(|r| r.kind() & kind != 0);
++            counted(&state, Some(index), found, false);
++            return hand(out, found);
++        }
+         return fail(out, REFERENCE_TOO_OLD);
+     }
+     let wanted = |r: &&Ref| r.kind() & kind != 0;

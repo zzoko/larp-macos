@@ -1,0 +1,15 @@
+larp's runtime files; not built here. D3D12/, SDL3.dll, the C++ runtime and shader-replace/ are its release
+package's (the 67a25de package ships them unchanged from v2026.12.05). dlss/ and fsr/ came with the v2026.12.05
+package: the 67a25de package no longer ships them, its Windows setup (libraries.ps1) fetches them from NVIDIA's and
+AMD's GitHub repositories instead, and nvngx_dlss.dll and the fsr/ files here are byte-identical to the versions
+it pins (DLSS 310.9.16, FidelityFX 2.4.0).
+  dlss/            NVIDIA DLSS (nvngx_dlss, _dlssd, _dlssg): larp gives NGX this folder as its model folder and
+                   asks for DLSS upscaling only; on this Mac CrossOver's D3DMetal answers the DLSS calls with
+                   MetalFX. _dlssd (ray reconstruction) and _dlssg (frame generation) are kept from v2026.12.05
+  fsr/             AMD FidelityFX (upscaler, frame generation, loader): FSR frame generation runs from these
+  D3D12/           Microsoft's D3D12 Agility SDK (D3D12Core, SDK layers)
+  SDL3.dll         SDL 3: gamepads (DualSense, DualShock 4, Xbox)
+  msvcp140.dll, vcruntime140*.dll   Microsoft's C++ runtime
+  shader-replace/  larp's own compiled replacement shaders (a heap of 1,000,000 views): used only as the
+                   build's stand-in outputs; at run time macos/shader-replace/ (2,097,152 views) is used
+larp's bin/larp.exe and its Windows launch scripts are left out: macos/larp-mac.exe and macos/run.sh replace them.

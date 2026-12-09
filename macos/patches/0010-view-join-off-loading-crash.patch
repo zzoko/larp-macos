@@ -1,0 +1,25 @@
+Local (macOS): LARP_VIEW_JOIN=0 keeps each physical-page mapping its own view (run.sh sets it).
+
+Joining a new mapping to its neighbour unmaps the live neighbour for a moment, and a joined view (up to
+4 MiB) is unmapped whole when the title unmaps any page of it. Title threads reading those pages in that
+moment read zeros: the startup/loading crash (null pointer reads at ~16 title sites, about half of the
+loads into the world). With joins off: 4 of 4 loads reached the world, loading time unchanged.
+---
+--- a/crates/larp-hle/src/modules/xmem.rs	2026-12-07 00:16:56
++++ b/crates/larp-hle/src/modules/xmem.rs	2026-12-07 00:16:56
+@@ -993,6 +993,15 @@
+ /// too ([`joins`]).
+ fn map_joined(physical: &mut Physical, mut base: usize, mut len: usize, mut slice: Slice) -> bool {
+     let fresh = (base, base + len);
++    // Local (macOS): `LARP_VIEW_JOIN=0` maps each mapping as its own view. A join unmaps the live
++    // neighbour for a moment (`lift`), and a joined view is unmapped whole when the title unmaps any
++    // page of it (`unmap`): pages other threads are using leave for that moment, and in about half of
++    // the loads into the world a title thread read zeros there (a null pointer: 16 crash sites).
++    // Off, 4 loads of 4 reached the world, loading as fast.
++    static JOIN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    if !*JOIN.get_or_init(|| std::env::var("LARP_VIEW_JOIN").map_or(true, |v| v != "0")) {
++        return map(physical, base, len, slice, fresh);
++    }
+     let mut joined = 0;
+     if let Some((&at, (size, s))) = physical.views.range(..base).next_back()
+         && at + size == base

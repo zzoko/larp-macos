@@ -1,0 +1,59 @@
+Local (macOS): closing the layer's menu no longer can leave the title without input.
+
+On closing, the menu kept all input from the title until nothing at all was held: any key or button down, or a
+stick more than a quarter off centre. A key whose release macOS never passed on (F10 is Fn+F10 on a Mac keyboard)
+or a resting stick kept it so for good, and the title's controls were dead after a few changes in the menu. Now
+it waits only for the menu's own keys and buttons (F10, arrows, Enter, Esc, Tab, Page keys; the d-pad, A, B,
+shoulders, left stick), and one second at most; past that, input goes on and the log says so once.
+---
+--- a/crates/larp-hle/src/settings/menu.rs	2026-12-07 07:26:30
++++ b/crates/larp-hle/src/settings/menu.rs	2026-12-07 07:26:30
+@@ -53,8 +53,10 @@
+     held: u32,
+     /// The direction repeating and when it repeats next.
+     repeat: Option<(u32, Instant)>,
+-    /// Closed, and the title gets nothing until all is let go.
++    /// Closed, and the title gets nothing until the menu's keys are let go.
+     swallow: bool,
++    /// Local (macOS): when the menu closed, for the swallow's limit ([`SWALLOW_MOST`]).
++    swallow_from: Option<Instant>,
+     /// A line for the next panel (a refused change).
+     note: Option<String>,
+ }
+@@ -111,8 +113,18 @@
+         return true;
+     }
+     if !s.menu.open {
+-        if s.menu.swallow && anything {
+-            return true;
++        if s.menu.swallow {
++            let waited = s.menu.swallow_from.map_or(std::time::Duration::MAX, |t| t.elapsed());
++            if held != 0 && waited < SWALLOW_MOST {
++                return true;
++            }
++            if held != 0 {
++                static SAID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++                if !SAID.swap(true, std::sync::atomic::Ordering::Relaxed) {
++                    tracing::warn!(held = format_args!("{held:#x}"), "menu: a menu key still reads as held a second after the menu closed; input goes to the title anyway (said once)");
++                }
++            }
++            let _ = anything;
+         }
+         s.menu.swallow = false;
+         return false;
+@@ -146,8 +158,15 @@
+     s.menu.repeat = None;
+     s.menu.note = None;
+     s.menu.swallow = true;
++    s.menu.swallow_from = Some(Instant::now());
+     overlay::hide();
+ }
++
++/// Local (macOS): the longest the title is kept from input after the menu closes. It waited for
++/// every key and button to be let go; a key whose release macOS never passed on (F10 is Fn+F10 on a
++/// Mac keyboard) or a stick resting off centre kept it waiting for good, and the title's controls
++/// were dead. Now it waits for the menu's own keys only, and for this long at most.
++const SWALLOW_MOST: std::time::Duration = std::time::Duration::from_secs(1);
+ 
+ fn act_on(s: &mut State, act: u32) {
+     let page = s.menu.page;

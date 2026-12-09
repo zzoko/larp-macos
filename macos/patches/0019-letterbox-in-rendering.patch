@@ -1,0 +1,130 @@
+Local (macOS): the 16:9 picture keeps its shape in a window of any shape (LARP_SCALING=aspect).
+
+The title's outputs are 16:9 and a Mac's screen is 16:10; D3DMetal stretched the swap chain over the window,
+whether full screen came from Alt+Enter or from macOS (its green button). With LARP_SCALING=aspect the swap chain
+takes the window's shape around the picture, at the picture's resolution (3840x2496 for a 3840x2160 picture in a
+2560x1664 window), and the picture is drawn into it centred, 1:1, the rest cleared to black: D3DMetal then
+scales the buffer evenly. The window still covers the screen, so macOS can keep presenting directly. Frame
+generation's pictures and the title's other planes go through the same drawing and line up. Replaces 0016
+(D3DMetal ignored the swap chain's aspect scaling) and 0017 (Alt+Enter's 16:9 window over a black backdrop).
+---
+--- a/crates/larp-gpu/src/host.rs	2026-12-07 21:25:28
++++ b/crates/larp-gpu/src/host.rs	2026-12-07 21:26:24
+@@ -12318,6 +12318,10 @@
+             .collect();
+         let own = (desc.Width as u32, desc.Height);
+         let (width, height) = over.iter().fold(own, |(w, h), plane| (w.max(plane.2), h.max(plane.3)));
++        // Local (macOS): with LARP_SCALING=aspect the swap chain takes the window's shape around the
++        // picture and the picture is drawn centred in it with black bars ([`letterboxed`],
++        // `crate::planes::record`), in a window of any shape: full screen by Alt+Enter or macOS's own.
++        let (width, height) = letterboxed(width, height);
+         // The first plane is copied where it has the picture's size, and
+         // drawn stretched where it has not.
+         let whole = own == (width, height);
+@@ -12604,7 +12608,44 @@
+ 
+ /// The window the swap chain shows the picture in; 0 before there is one.
+ static SHOWN_IN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
++
++/// Local (macOS): whether the picture keeps its shape in a window of another (`LARP_SCALING=aspect`):
++/// black bars instead of a stretched picture. A 16:9 title on a Mac's 16:10 screen.
++pub(crate) fn letterbox_on() -> bool {
++    static ON: OnceLock<bool> = OnceLock::new();
++    *ON.get_or_init(|| std::env::var("LARP_SCALING").is_ok_and(|v| v == "aspect"))
++}
+ 
++/// The shown window's client area as width over height, while it has one.
++fn window_aspect() -> Option<f64> {
++    let hwnd = HWND(SHOWN_IN.load(Ordering::Acquire) as *mut _);
++    if hwnd.0.is_null() {
++        return None;
++    }
++    let mut client = RECT::default();
++    // SAFETY: a plain query of a window of this process.
++    unsafe { GetClientRect(hwnd, &mut client) }.ok()?;
++    let (w, h) = (client.right - client.left, client.bottom - client.top);
++    (w > 0 && h > 0).then(|| f64::from(w) / f64::from(h))
++}
++
++/// The swap chain's size for a picture of `width` x `height`: the picture's own, or, letterboxed
++/// ([`letterbox_on`]) in a window of another shape, the window's shape around the picture at the
++/// picture's resolution (rows added above and below, or columns at the sides). D3DMetal then
++/// scales the buffer to the window evenly, and `crate::planes::record` centres the picture in it.
++fn letterboxed(width: u32, height: u32) -> (u32, u32) {
++    if !letterbox_on() || width == 0 || height == 0 {
++        return (width, height);
++    }
++    let Some(window) = window_aspect() else { return (width, height) };
++    let picture = f64::from(width) / f64::from(height);
++    if (window / picture - 1.0).abs() < 0.01 {
++        return (width, height);
++    }
++    let even = |v: f64| ((v.round() as u32 + 1) & !1).min(16384);
++    if window < picture { (width, even(f64::from(width) / window)) } else { (even(f64::from(height) * window), height) }
++}
++
+ /// The DPI of the monitor the picture's window is on, and the height of the
+ /// window's client area in that monitor's pixels: for the size of what the
+ /// layer draws over the picture (`crate::overlay`). Asked as a thread that
+--- a/crates/larp-gpu/src/planes.rs	2026-12-05 03:19:12
++++ b/crates/larp-gpu/src/planes.rs	2026-12-07 21:26:24
+@@ -236,6 +236,9 @@
+     let cpu = D3D12_CPU_DESCRIPTOR_HANDLE { ptr: pass.cpu + (slot * pass.step) as usize };
+     let gpu = D3D12_GPU_DESCRIPTOR_HANDLE { ptr: pass.gpu + u64::from(slot * pass.step) };
+     let target = host.rtv(0, Some(back), None);
++    // Local (macOS): letterboxed (`crate::host::letterbox_on`), the plane keeps its shape, centred in
++    // `back`; the first plane (not blended) clears the rest to black.
++    let (rect, bars) = fit(size, plane);
+     // SAFETY: an open list; a slot of our heap; live resources and objects
+     // (the pass's own live as long as the process).
+     unsafe {
+@@ -246,17 +249,44 @@
+         list.SetPipelineState(&pipeline);
+         list.SetGraphicsRootDescriptorTable(0, gpu);
+         list.OMSetRenderTargets(1, Some(&target), false, None);
++        if bars && !blend {
++            list.ClearRenderTargetView(target, &[0.0, 0.0, 0.0, 1.0], None);
++        }
+         list.RSSetViewports(&[D3D12_VIEWPORT {
+-            TopLeftX: 0.0,
+-            TopLeftY: 0.0,
+-            Width: size[0] as f32,
+-            Height: size[1] as f32,
++            TopLeftX: rect.left as f32,
++            TopLeftY: rect.top as f32,
++            Width: (rect.right - rect.left) as f32,
++            Height: (rect.bottom - rect.top) as f32,
+             MinDepth: 0.0,
+             MaxDepth: 1.0,
+         }]);
+-        list.RSSetScissorRects(&[RECT { left: 0, top: 0, right: size[0] as i32, bottom: size[1] as i32 }]);
++        list.RSSetScissorRects(&[rect]);
+         list.IASetPrimitiveTopology(windows::Win32::Graphics::Direct3D::D3D_PRIMITIVE_TOPOLOGY(4));
+         list.DrawInstanced(3, 1, 0, 0);
+     }
+     true
++}
++
++/// Local (macOS): where `plane` is drawn in a target of `size`: all of it, or, letterboxed
++/// (`crate::host::letterbox_on`) and of another shape, the largest part of the plane's own shape,
++/// centred; and whether that leaves bars.
++fn fit(size: [u32; 2], plane: &ID3D12Resource) -> (RECT, bool) {
++    let all = (RECT { left: 0, top: 0, right: size[0] as i32, bottom: size[1] as i32 }, false);
++    if !crate::host::letterbox_on() {
++        return all;
++    }
++    // SAFETY: a live resource.
++    let d = unsafe { plane.GetDesc() };
++    let (pw, ph, bw, bh) = (d.Width as f64, f64::from(d.Height), f64::from(size[0]), f64::from(size[1]));
++    if pw <= 0.0 || ph <= 0.0 {
++        return all;
++    }
++    let scale = (bw / pw).min(bh / ph);
++    let (w, h) = ((pw * scale).round(), (ph * scale).round());
++    if bw - w < 2.0 && bh - h < 2.0 {
++        return all;
++    }
++    let (x, y) = (((bw - w) / 2.0).floor(), ((bh - h) / 2.0).floor());
++    (RECT { left: x as i32, top: y as i32, right: (x + w) as i32, bottom: (y + h) as i32 }, true)
+ }
++

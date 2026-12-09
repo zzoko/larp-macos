@@ -1,0 +1,22 @@
+From the earlier macOS port (branch mac, commits 7eab0ad, d0e3e02, c0ee12c, 7df81ce), kept after an audit
+of what those commits held; applied to the original larp source.
+
+With LARP_RT_WHOLE: ray tracing's acceleration structures get buffers of their own.
+D3DMetal finds a structure by its GPU address, so one cut from a shared heap is not found.
+---
+diff --git a/crates/larp-gpu/src/rt.rs b/crates/larp-gpu/src/rt.rs
+--- a/crates/larp-gpu/src/rt.rs
++++ b/crates/larp-gpu/src/rt.rs
+@@ -561,7 +561,11 @@
+     // A piece of a heap of ours (`crate::heaps`): a build writes its
+     // structure and uses its scratch as it likes, and the decoded inputs and
+     // instance arrays are written before the build reads them.
+-    if let Some(made) = crate::heaps::buffer(
++    // D3DMetal resolves acceleration structures by their GPU address. Give
++    // them dedicated backing in whole-buffer mode, including the empty TLAS.
++    let dedicated = state == D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE
++        && std::env::var_os("LARP_RT_WHOLE").is_some();
++    if !dedicated && let Some(made) = crate::heaps::buffer(
+         &host.device,
+         crate::heaps::Kind::Card,
+         crate::hostmem::Pool::RayTracing,

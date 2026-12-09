@@ -1,0 +1,62 @@
+From the earlier macOS port's last, uncommitted work on ray tracing (its LARP_RAY_LIST_LOOP_LIMIT), without the
+diagnostics that surrounded it there (LARP_TREAT, LARP_REACH_REPORT, LARP_LOOP_LIMIT_FOR, the byte captures).
+
+LARP_RAY_LIST_LOOP_LIMIT=<n>: the loop limit of the title's two CS_GenerateRayBinOffsets programs alone.
+Their loop writes up to 16,416 records of the title's ray list; at the 4,096 turns compute programs get, the trace
+passes run a list that is mostly unwritten. Part of those two programs' cache key only.
+---
+diff --git a/crates/larp-shader/src/emit/by_hash.rs b/crates/larp-shader/src/emit/by_hash.rs
+--- a/crates/larp-shader/src/emit/by_hash.rs
++++ b/crates/larp-shader/src/emit/by_hash.rs
+@@ -467,6 +467,12 @@
+         f.bool(*every_host);
+         any = true;
+     }
++    // Local (macOS): the ray list programs' own iteration limit ([`super::ray_list_loop_limit`])
++    if let Some(limit) = super::ray_list_loop_limit(h) {
++        f.u64(98);
++        f.u32(limit);
++        any = true;
++    }
+     // [`TABLE`], by the code's key
+     let r = rules(&c);
+     if r != Rules::default() {
+diff --git a/crates/larp-shader/src/emit/lower.rs b/crates/larp-shader/src/emit/lower.rs
+--- a/crates/larp-shader/src/emit/lower.rs
++++ b/crates/larp-shader/src/emit/lower.rs
+@@ -14384,6 +14384,8 @@
+             LOOP_LIMIT => 1 << 12,
+             named => named,
+         };
++        // Local (macOS): the title's ray list programs get their own (`LARP_RAY_LIST_LOOP_LIMIT`).
++        let limit = super::ray_list_loop_limit(super::by_hash::current_hash()).unwrap_or(limit);
+         let limit = self.s.m.i32(limit);
+         let over = self.s.m.cmp(c, p, next, limit);
+         if super::loop_report() {
+diff --git a/crates/larp-shader/src/emit/mod.rs b/crates/larp-shader/src/emit/mod.rs
+--- a/crates/larp-shader/src/emit/mod.rs
++++ b/crates/larp-shader/src/emit/mod.rs
+@@ -141,6 +141,23 @@
+ /// 4K screen is about 10^13 iterations); a much lower limit shows whether
+ /// such loops are what makes a frame slow. The value is part of the
+ /// translation, so the shader cache must key on it (`larp-gpu`'s does).
++/// Local (macOS): the iteration limit of the title's two `CS_GenerateRayBinOffsets` programs
++/// alone (`LARP_RAY_LIST_LOOP_LIMIT=<n>`), over the 4,096 turns compute programs get. Their
++/// loop writes one record per 32 rays of a bin, up to the 16,416 records the title's ray list
++/// holds; cut sooner, the trace passes run a list that is mostly unwritten and few rays are
++/// traced. Part of the key of those two programs only ([`by_hash::rules_for`]), so setting it
++/// leaves every other kept translation in place.
++pub fn ray_list_loop_limit(hash: u64) -> Option<u32> {
++    static LIMIT: std::sync::OnceLock<Option<u32>> = std::sync::OnceLock::new();
++    matches!(hash, 0x2809db6c31de483d | 0x9d1d228b02e56a96)
++        .then(|| {
++            *LIMIT.get_or_init(|| {
++                std::env::var("LARP_RAY_LIST_LOOP_LIMIT").ok()?.trim().parse().ok().filter(|&n| n >= 1)
++            })
++        })
++        .flatten()
++}
++
+ pub fn loop_limit() -> u32 {
+     static LIMIT: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
+     *LIMIT.get_or_init(|| {

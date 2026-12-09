@@ -1,0 +1,61 @@
+From the earlier macOS port (branch mac, commits 7eab0ad, d0e3e02, c0ee12c, 7df81ce), kept after an audit
+of what those commits held; applied to the original larp source.
+
+The shader cache's key (larp-gpu).
+- It changes with the translated shaders' HASH chunk (patch 0006), so shaders translated before are made again once.
+- LARP_CACHE_VERSION=<text>: the key is this text instead of a hash of the translator's sources, and only the
+  switches that are set count, so rebuilding larp keeps the cache. Change the text whenever a patch changes what
+  a translation comes out as.
+---
+diff --git a/crates/larp-gpu/src/shader_cache.rs b/crates/larp-gpu/src/shader_cache.rs
+--- a/crates/larp-gpu/src/shader_cache.rs
++++ b/crates/larp-gpu/src/shader_cache.rs
+@@ -58,11 +58,26 @@
+             );
+         }
+         let mut hash = blake3::Hasher::new();
+-        for source in larp_shader::sources().iter().copied().chain([include_str!("shader_cache.rs")]) {
+-            hash.update(&(source.len() as u64).to_le_bytes());
+-            hash.update(source.as_bytes());
++        // Local (macOS): `LARP_CACHE_VERSION=<text>` names the translator
++        // instead of its sources' hash, so a rebuild that changes nothing a
++        // kept translation depends on keeps the cache (a cold start compiles
++        // every pipeline again: minutes here). Whoever changes what a
++        // translation comes out as changes the text. Unset: by the sources.
++        match std::env::var("LARP_CACHE_VERSION") {
++            Ok(version) if !version.is_empty() => {
++                tracing::info!(version, "shader cache: keyed by LARP_CACHE_VERSION, not by the translator's sources");
++                hash.update(b"named translator ");
++                hash.update(version.as_bytes());
++            }
++            _ => {
++                for source in larp_shader::sources().iter().copied().chain([include_str!("shader_cache.rs")]) {
++                    hash.update(&(source.len() as u64).to_le_bytes());
++                    hash.update(source.as_bytes());
++                }
++            }
+         }
+         hash.update(env!("CARGO_PKG_VERSION").as_bytes());
++        hash.update(b"dxil-hash-v1");
+         hash.update(&limit.to_le_bytes());
+         // So are the view heap's null slot (it differs by host GPU) and the
+         // null slot that ends the title's slots there (it follows from the
+@@ -77,10 +92,17 @@
+         // So are the switches a translation reads: without them here a
+         // run with a translator switch set is served the translations an
+         // earlier run of the same executable cached with the switch unset.
++        // Local (macOS): with a named translator (`LARP_CACHE_VERSION`) only the switches
++        // that are set count, so a build that adds a switch nobody set keeps the cache.
++        let named = std::env::var("LARP_CACHE_VERSION").is_ok_and(|v| !v.is_empty());
+         for name in larp_shader::SWITCHES {
++            let value = std::env::var_os(name);
++            if named && value.is_none() {
++                continue;
++            }
+             hash.update(name.as_bytes());
+             hash.update(b"=");
+-            if let Some(value) = std::env::var_os(name) {
++            if let Some(value) = value {
+                 hash.update(value.as_encoded_bytes());
+             }
+             hash.update(&[0]);

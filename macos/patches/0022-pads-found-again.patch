@@ -1,0 +1,74 @@
+Local (macOS): a pad that comes later is found: SDL is started again while no pad is open.
+
+larp's pads come from SDL, which it starts once. Under Wine SDL finds the pads there are when it starts, and is
+never told of one that comes later: a DualSense turned on after the game started, or turned off and on, stayed
+unseen, and one SDL let go of after the process had been paused for 29 minutes (SIGSTOP; macOS kept it connected)
+did not come back either. With no pad open, the pad thread now stops SDL and starts it again every 3 s (the same
+hints, its gamepads only), which lists the pads there are then; with a pad open nothing changes.
+---
+--- a/crates/larp-hle/src/modules/gameinput/sdl.rs	2026-12-09 21:58:26
++++ b/crates/larp-hle/src/modules/gameinput/sdl.rs	2026-12-09 21:58:27
+@@ -433,6 +433,8 @@
+ 
+     /// Closes the pads that went, opens those that came.
+     fn plug(&mut self) {
++        // Local (macOS): with no pad open, SDL is started again now and then to look for one.
++        self.look_again();
+         let Some(listed) = self.api.gamepads() else {
+             return;
+         };
+@@ -564,7 +566,54 @@
+         unsafe { (self.api.quit)() };
+     }
+ }
++
++/// Local (macOS): how often SDL is started again while no pad is open ([`Thread::look_again`]).
++const LOOK_AGAIN: Duration = Duration::from_secs(3);
++/// When SDL was last started again.
++static LOOKED: Mutex<Option<Instant>> = Mutex::new(None);
+ 
++impl Thread<'_> {
++    /// Local (macOS): with no pad open, SDL is stopped and started again every [`LOOK_AGAIN`]. Under
++    /// Wine its pads are found when it starts, and one that comes later is never told to it: a pad
++    /// turned on, or one SDL let go of after the process was paused while the host kept it connected
++    /// (it came back neither from a pause of 29 minutes nor from being turned off and on). Started
++    /// again, SDL lists the pads there are now.
++    fn look_again(&mut self) {
++        if self.pads.iter().any(Option::is_some) {
++            return;
++        }
++        let mut looked = lock(&LOOKED);
++        if looked.is_some_and(|at| at.elapsed() < LOOK_AGAIN) {
++            return;
++        }
++        let first = looked.is_none();
++        *looked = Some(Instant::now());
++        drop(looked);
++        // SAFETY: SDL's calls, on the one thread that calls SDL, with terminated strings; no pad
++        // is open, so no gamepad of the stopped SDL is kept.
++        unsafe {
++            (self.api.quit)();
++            (self.api.set_main_ready)();
++            for (name, value) in HINTS {
++                (self.api.set_hint)(name.as_ptr(), value.as_ptr());
++            }
++            if !(self.api.init)(SDL_INIT_GAMEPAD) {
++                tracing::warn!("host pads: SDL did not start again: {}", self.api.error());
++                return;
++            }
++            (self.api.set_joystick_events_enabled)(false);
++            (self.api.set_gamepad_events_enabled)(false);
++        }
++        self.refused.clear();
++        if first {
++            tracing::info!(
++                every_s = LOOK_AGAIN.as_secs(),
++                "host pads: none open; SDL is started again now and then to find one (said once)"
++            );
++        }
++    }
++}
++
+ /// The messages of this thread's windows: any window SDL made on it gets
+ /// them here, as an app's event loop would give them.
+ fn pump() {

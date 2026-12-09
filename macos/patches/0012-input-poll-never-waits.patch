@@ -1,0 +1,94 @@
+Local (macOS): input keeps flowing when something it calls blocks.
+
+After some minutes in the world the pads and the keyboard stopped together and the last key held stayed held:
+the input poll thread (which reads the pads and the keyboard for the title) had stopped. Two things it waited
+on are now off its path: the title's device callbacks run on a thread of their own ("gameinput: callbacks",
+in order), and the layer's menu takes the settings with a try-lock (busy: the poll goes on past the menu).
+Each says once in the log when it happens.
+---
+--- a/crates/larp-hle/src/modules/gameinput.rs	2026-12-07 02:43:58
++++ b/crates/larp-hle/src/modules/gameinput.rs	2026-12-07 02:43:58
+@@ -539,7 +539,14 @@
+     /// A device callback returned.
+     returned: Condvar,
+ }
++
++/// Local (macOS): the sender to the device callbacks' thread, once it runs.
++static CALLBACKS: std::sync::OnceLock<std::sync::Mutex<std::sync::mpsc::Sender<Vec<Event>>>> = std::sync::OnceLock::new();
+ 
++fn callbacks() -> Option<std::sync::mpsc::Sender<Vec<Event>>> {
++    CALLBACKS.get().map(|m| lock(m).clone())
++}
++
+ fn lock<T: ?Sized>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+     mutex.lock().unwrap_or_else(PoisonError::into_inner)
+ }
+@@ -592,7 +599,25 @@
+         larp_gpu::on_every_report(stats::report);
+         larp_gpu::queue::on_present(stats::presented);
+         hub.poll();
++        // Local (macOS): the device callbacks' thread, in the order the poll thread found them.
++        let (sender, events) = std::sync::mpsc::channel::<Vec<Event>>();
++        let _ = CALLBACKS.set(std::sync::Mutex::new(sender));
+         std::thread::spawn(move || {
++            larp_tracy::thread_name("gameinput: callbacks");
++            let mut slow_said = false;
++            for batch in events {
++                let began = Instant::now();
++                hub.deliver(batch);
++                if !slow_said && began.elapsed() > Duration::from_secs(1) {
++                    slow_said = true;
++                    tracing::warn!(
++                        ms = began.elapsed().as_millis() as u64,
++                        "input: a device callback of the title took over a second (input went on beside it; said once)"
++                    );
++                }
++            }
++        });
++        std::thread::spawn(move || {
+             larp_tracy::thread_name("gameinput: poll");
+             super::placement::title_thread();
+             loop {
+@@ -643,7 +668,17 @@
+         let (pads, keys) = held_at_menu(menu_input(pads, perf_key(keys)));
+         let events = self.state().poll(&self.devices, pads, keys);
+         stats::polled();
+-        self.deliver(events);
++        // Local (macOS): the title's device callbacks run on a thread of their own
++        // ([`callbacks`]): one that blocks (on a lock of the title's) no longer stops
++        // this thread, which reads the pads and the keyboard for the title. Stopped,
++        // both stayed at their last state: a key held then stayed held.
++        match callbacks() {
++            Some(sender) if !events.is_empty() => {
++                let _ = sender.send(events);
++            }
++            Some(_) => {}
++            None => self.deliver(events),
++        }
+     }
+ 
+     /// Runs callbacks, never under our lock: they call back into us. One
+--- a/crates/larp-hle/src/settings/menu.rs	2026-12-07 02:43:58
++++ b/crates/larp-hle/src/settings/menu.rs	2026-12-07 02:43:58
+@@ -81,7 +81,20 @@
+ /// and whether anything at all is pressed. True if the title is to get no
+ /// input from this poll.
+ pub fn input(held: u32, anything: bool) -> bool {
+-    let mut guard = state();
++    // Local (macOS): asked from the input poll thread on every poll. While another thread holds
++    // the settings (a change being applied), the poll goes on without the menu rather than wait:
++    // a wait there stopped the pads and the keyboard, and a key held then stayed held.
++    let mut guard = match super::STATE.try_lock() {
++        Ok(guard) => guard,
++        Err(std::sync::TryLockError::Poisoned(e)) => e.into_inner(),
++        Err(std::sync::TryLockError::WouldBlock) => {
++            static SAID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++            if !SAID.swap(true, std::sync::atomic::Ordering::Relaxed) {
++                tracing::warn!("input: the settings were busy at a poll; input went on past the menu (said once)");
++            }
++            return false;
++        }
++    };
+     let Some(s) = guard.as_mut() else {
+         return false;
+     };

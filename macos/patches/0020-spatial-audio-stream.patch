@@ -1,0 +1,1085 @@
+Local (macOS): the title's spatial audio plays clean on outputs not at 48 kHz (LARP_SPATIAL_STREAM, auto unless off).
+
+The title renders its sound through ISpatialAudioClient (two static objects, front left and right, 48 kHz float),
+a block at each of the stream's signals. Wine's spatial stream serves a 48 kHz output well: blocks of 512 frames,
+signalled every 10.67 ms. On an output at another rate (44.1 kHz: most Bluetooth headphones) it goes by the
+device's period instead (557 frames every 11.61 ms) and signals before there is room for a whole block:
+BeginUpdatingAudioObjects fails with AUDCLNT_E_BUFFER_TOO_LARGE and the title takes the stream for broken. It makes
+another about twice a second, so nothing is heard, and each attempt queues a record the title drains slowly at its
+start, until at its 31st second that buffer is full and the title stops on its assert (int3 at the 1.0.2.1 image's
++0x4dcbc9d).
+
+The title's sound is also paced by the signals: it writes a block only when its sound engine has a new one, and
+leaves its buffers as they were when a signal comes before that. Signalled at a 44.1 kHz device's period, with an
+extra signal now and then to keep up, it left one block in four or five unwritten, at any frame rate: 23% of what
+was heard was the 10 ms before, again (the choppy sound). Blocks of 557, 512 or 480 frames, a buffer of 35 or
+100 ms, holding the title in its begin until there is room, or the mix format told as 48 kHz changed nothing of
+that.
+
+So on such outputs the stream is larp's (crates/larp-hle/src/modules/spatial.rs, set up before the title runs;
+Wine's stays on 48 kHz outputs and for streams asked with dynamic objects or in another format): blocks of 512
+frames at 48 kHz, the title signalled by a clock of larp's every 10.67 ms whatever the device's period, as Wine's
+stream does at 48 kHz. What the title writes is mixed to stereo and fed to Wine's plain shared stream, which
+converts the rate, about 40 ms ahead of the device. Measured over 34 minutes of play on a 44.1 kHz device:
+repeated blocks from 23% to 0.9%, almost none while every frame came within 50 ms; two thirds of the rest where
+one of the game's own frames took over 150 ms. LARP_SPATIAL_STREAM=on makes the stream larp's on every output, off
+leaves it Wine's (as larp does upstream). LARP_SPATIAL_CAPTURE=<file> records what the title writes (raw 32-bit
+float stereo) and logs the stream's figures every 5 s. Found with CX_DEBUGMSG=+mmdevapi and that recording.
+---
+diff -ruN a/apps/larp/src/run.rs b/apps/larp/src/run.rs
+--- a/apps/larp/src/run.rs	2026-12-09 01:38:03
++++ b/apps/larp/src/run.rs	2026-12-09 02:45:33
+@@ -153,6 +153,8 @@
+     larp_loader::log_crashes_to(temp.with_file_name("crashes.log"));
+     larp_hle::modules::kernel::report_host_aborts();
+     larp_hle::runtime::use_console_timers();
++    // The title's spatial audio stream is the layer's where the host's falters (`LARP_SPATIAL_STREAM`).
++    larp_hle::modules::spatial::install();
+     // Every thread's stack when the title stops for good (the stall observer).
+     larp_hle::modules::d3d12x::stacks_at_stall(larp_loader::dump_stacks);
+     #[cfg(feature = "diagnostics")]
+diff -ruN a/crates/larp-hle/src/modules/mod.rs b/crates/larp-hle/src/modules/mod.rs
+--- a/crates/larp-hle/src/modules/mod.rs	2026-12-05 00:44:00
++++ b/crates/larp-hle/src/modules/mod.rs	2026-12-09 01:39:09
+@@ -21,6 +21,7 @@
+ pub mod media;
+ pub mod net;
+ pub mod placement;
++pub mod spatial;
+ pub mod speech;
+ pub mod storage;
+ pub mod waits;
+diff -ruN a/crates/larp-hle/src/modules/spatial.rs b/crates/larp-hle/src/modules/spatial.rs
+--- a/crates/larp-hle/src/modules/spatial.rs	1970-01-01 01:00:00
++++ b/crates/larp-hle/src/modules/spatial.rs	2026-12-09 04:09:40
+@@ -0,0 +1,1030 @@
++//! The title's spatial audio stream, made by the layer where the host's
++//! falters (`LARP_SPATIAL_STREAM`: `auto`, the default, where the output
++//! runs at another rate than the title's objects; `on`, always; `off`,
++//! never).
++//!
++//! The title renders its sound through `ISpatialAudioClient`: two static
++//! objects, front left and right, in 48 kHz float, a block at each of the
++//! stream's signals. On a 48 kHz output the host's (Wine's) stream serves
++//! it well: blocks of 512 frames, signalled at that period (10.67 ms). On
++//! one at another rate (44.1 kHz: most Bluetooth headphones) it goes by the
++//! device's period instead and signals the title before there is room for
++//! a whole block: its `BeginUpdatingAudioObjects` fails
++//! (`AUDCLNT_E_BUFFER_TOO_LARGE`), the title takes the stream for broken
++//! and makes another about twice a second, so nothing is heard; each
++//! attempt queues a record the title drains slowly at its start, until at
++//! its 31st second that buffer is full and the title stops on its assert
++//! (an int3 at the 1.0.2.1 image's +0x4dcbc9d).
++//!
++//! The title's sound is also paced by the signals: it writes a block only
++//! when its sound engine has a new one, and leaves its buffers as they were
++//! when a signal comes before that. Signalled at a 44.1 kHz device's period
++//! (11.61 ms), with an extra signal now and then to keep up, it left one
++//! block in four or five unwritten: 23% of what was heard was the 10 ms
++//! before, again (measured in what it wrote, at any frame rate), the choppy
++//! sound. Blocks of 557, 512 or 480 frames, a buffer of 35 or 100 ms,
++//! holding the title in its begin until there is room, or the mix format
++//! told as 48 kHz changed nothing of that.
++//!
++//! So the stream is made here, as the host's serves a 48 kHz output: blocks
++//! of 512 frames at 48 kHz, and the title signalled by a clock of our own at
++//! that period, whatever the device's; it then writes nearly every block. What it
++//! writes goes into a short queue, and a thread of our own feeds the host's
++//! plain shared stream (stereo float at the objects' rate, which the host
++//! converts to the device's) as the device drains it, keeping about 40 ms
++//! queued there. The clock keeps three to seven blocks ahead of the device
++//! (the host's padding and our queue): under three the title may write
++//! again at its end (at the start, or after the device drained it all), over
++//! seven a tick is skipped (the two clocks drift apart). Static objects
++//! only, mixed down to stereo; a stream asked with dynamic objects, or in
++//! another object format, is the host's. When the output goes away the
++//! title's next begin says so (`AUDCLNT_E_DEVICE_INVALIDATED`), and it
++//! makes its stream again on the new output.
++//!
++//! `LARP_SPATIAL_CAPTURE=<file>`: what the title writes, mixed, as raw 32-bit
++//! float stereo at the objects' rate, and every 5 s in the log what the
++//! stream did (blocks a second, those with sound, those that repeat the one
++//! before, frames fed a second, the host's stream found empty, ticks
++//! skipped).
++//!
++//! The host's spatial client is made once before the title runs, from a
++//! thread of our own with its own COM apartment, and its function table's
++//! entry that activates a stream is replaced (every spatial client of the
++//! host shares it). Nothing of the title's is changed; a host with no
++//! output device, or no spatial audio, is left as it is.
++
++use std::collections::VecDeque;
++use std::ffi::c_void;
++use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
++use std::sync::{Arc, Mutex};
++
++use windows_sys::Win32::Foundation::CloseHandle;
++use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryA};
++use windows_sys::Win32::System::Memory::{PAGE_PROTECTION_FLAGS, PAGE_READWRITE, VirtualProtect};
++use windows_sys::Win32::System::Threading::{
++    CreateEventW, GetCurrentThread, SetEvent, SetThreadPriority, THREAD_PRIORITY_HIGHEST, WaitForSingleObject,
++};
++
++#[repr(C)]
++#[derive(PartialEq, Eq)]
++struct Guid(u32, u16, u16, [u8; 8]);
++
++const IID_IUNKNOWN: Guid = Guid(0x00000000, 0x0000, 0x0000, [0xC0, 0, 0, 0, 0, 0, 0, 0x46]);
++const CLSID_MM_DEVICE_ENUMERATOR: Guid =
++    Guid(0xBCDE0395, 0xE52F, 0x467C, [0x8E, 0x3D, 0xC4, 0x57, 0x92, 0x91, 0x69, 0x2E]);
++const IID_IMM_DEVICE_ENUMERATOR: Guid =
++    Guid(0xA95664D2, 0x9614, 0x4F35, [0xA7, 0x46, 0xDE, 0x8D, 0xB6, 0x36, 0x17, 0xE6]);
++const IID_ISPATIAL_AUDIO_CLIENT: Guid =
++    Guid(0xBBF8E066, 0xAAAA, 0x49BE, [0x9A, 0x4D, 0xFD, 0x2A, 0x85, 0x8E, 0xA2, 0x7F]);
++const IID_IAUDIO_CLIENT: Guid =
++    Guid(0x1CB9AD4C, 0xDBFA, 0x4C32, [0xB1, 0x78, 0xC2, 0xF5, 0x68, 0xA7, 0x03, 0xB2]);
++const IID_IAUDIO_RENDER_CLIENT: Guid =
++    Guid(0xF294ACFC, 0x3146, 0x4483, [0xA7, 0xBF, 0xAD, 0xDC, 0xA7, 0xC2, 0x60, 0xE2]);
++const IID_RENDER_STREAM_BASE: Guid =
++    Guid(0xFEAAF403, 0xC1D8, 0x450D, [0xAA, 0x05, 0xE0, 0xCC, 0xEE, 0x75, 0x02, 0xA8]);
++const IID_RENDER_STREAM: Guid =
++    Guid(0xBAB5F473, 0xB423, 0x477B, [0x85, 0xF5, 0xB5, 0xA3, 0x32, 0xA0, 0x41, 0x53]);
++const IID_OBJECT_BASE: Guid = Guid(0xCCE0B8F2, 0x8D4D, 0x4EFB, [0xA8, 0xCF, 0x3D, 0x6E, 0xCF, 0x1C, 0x30, 0xE0]);
++const IID_OBJECT: Guid = Guid(0xDDE28967, 0x521B, 0x46E5, [0x8F, 0x00, 0xBD, 0x6F, 0x2B, 0xC8, 0xAB, 0x1D]);
++/// `KSDATAFORMAT_SUBTYPE_IEEE_FLOAT`.
++const SUBTYPE_FLOAT: Guid = Guid(0x00000003, 0x0000, 0x0010, [0x80, 0x00, 0x00, 0xAA, 0x00, 0x38, 0x9B, 0x71]);
++
++const S_OK: i32 = 0;
++const E_POINTER: i32 = 0x8000_4003_u32 as i32;
++const E_NOINTERFACE: i32 = 0x8000_4002_u32 as i32;
++const AUDCLNT_E_DEVICE_INVALIDATED: i32 = 0x8889_0004_u32 as i32;
++const SPTLAUDCLNT_E_OUT_OF_ORDER: i32 = 0x8889_0101_u32 as i32;
++const SPTLAUDCLNT_E_STATIC_OBJECT_NOT_AVAILABLE: i32 = 0x8889_010B_u32 as i32;
++const SPTLAUDCLNT_E_OBJECT_ALREADY_ACTIVE: i32 = 0x8889_010C_u32 as i32;
++
++const CLSCTX_ALL: u32 = 0x17;
++const COINIT_MULTITHREADED: u32 = 0;
++const E_RENDER: u32 = 0;
++const E_CONSOLE: u32 = 0;
++const SHAREMODE_SHARED: u32 = 0;
++/// Event callback, PCM converted to the device's format, default-quality rate conversion.
++const STREAM_FLAGS: u32 = 0x0004_0000 | 0x8000_0000 | 0x0800_0000;
++const VT_BLOB: u16 = 0x41;
++/// The host stream's buffer: 100 ms, in 100 ns.
++const HOST_BUFFER: i64 = 1_000_000;
++
++// Function-table slots: IUnknown is 0 to 2 in each.
++const RELEASE: usize = 2;
++const ENUMERATOR_GET_DEFAULT_AUDIO_ENDPOINT: usize = 4;
++const DEVICE_ACTIVATE: usize = 3;
++const CLIENT_ACTIVATE_SPATIAL_AUDIO_STREAM: usize = 10;
++const AUDIO_INITIALIZE: usize = 3;
++const AUDIO_GET_BUFFER_SIZE: usize = 4;
++const AUDIO_GET_CURRENT_PADDING: usize = 6;
++const AUDIO_GET_MIX_FORMAT: usize = 8;
++const AUDIO_START: usize = 10;
++const AUDIO_STOP: usize = 11;
++const AUDIO_RESET: usize = 12;
++const AUDIO_SET_EVENT_HANDLE: usize = 13;
++const AUDIO_GET_SERVICE: usize = 14;
++const RENDER_GET_BUFFER: usize = 3;
++const RENDER_RELEASE_BUFFER: usize = 4;
++
++type CoInitializeEx = unsafe extern "system" fn(*const c_void, u32) -> i32;
++type CoUninitialize = unsafe extern "system" fn();
++type CoCreateInstance = unsafe extern "system" fn(*const Guid, *mut c_void, u32, *const Guid, *mut *mut c_void) -> i32;
++type CoTaskMemFree = unsafe extern "system" fn(*mut c_void);
++type ActivateStream = unsafe extern "system" fn(*mut c_void, *const c_void, *const Guid, *mut *mut c_void) -> i32;
++
++/// What `LARP_SPATIAL_STREAM` says: 0 off, 1 auto, 2 on.
++static MODE: AtomicU32 = AtomicU32::new(1);
++/// The host's own entry that activates a stream (one client function table).
++static ACTIVATE_STREAM: AtomicUsize = AtomicUsize::new(0);
++static STREAMS_MADE: AtomicU64 = AtomicU64::new(0);
++
++/// Replaces the spatial client's stream activation, before the title runs (module comment).
++pub fn install() {
++    let mode = match std::env::var("LARP_SPATIAL_STREAM").as_deref().map(str::trim) {
++        Ok("off") | Ok("0") => 0,
++        Ok("on") | Ok("1") => 2,
++        _ => 1,
++    };
++    MODE.store(mode, Ordering::SeqCst);
++    if mode == 0 {
++        tracing::info!("spatial audio: LARP_SPATIAL_STREAM=off, the title's streams are the host's");
++        return;
++    }
++    // A thread of our own: its COM apartment is made and ended here, and the
++    // title's threads never see it.
++    let made = std::thread::Builder::new()
++        .name("larp spatial audio".into())
++        .spawn(|| unsafe { replace_activate() })
++        .map(|t| t.join());
++    match made {
++        Ok(Ok(Ok(()))) => tracing::info!(
++            mode = if mode == 2 { "on" } else { "auto" },
++            "spatial audio: the title's stream is made by the layer where the output runs at another rate than its objects (auto) or always (on); LARP_SPATIAL_STREAM=off leaves it the host's"
++        ),
++        Ok(Ok(Err(why))) => tracing::info!("spatial audio: left as it is: {why}"),
++        _ => tracing::warn!("spatial audio: left as it is: its thread did not run"),
++    }
++}
++
++unsafe fn vfn<T: Copy>(object: usize, slot: usize) -> T {
++    unsafe { std::mem::transmute_copy(&*(*(object as *const *const usize)).add(slot)) }
++}
++
++unsafe fn release(object: usize) {
++    if object != 0 {
++        let f: unsafe extern "system" fn(usize) -> u32 = unsafe { vfn(object, RELEASE) };
++        unsafe { f(object) };
++    }
++}
++
++/// Writes `value` into a function table's slot (tables are read-only).
++unsafe fn write_slot(slot: *mut usize, value: usize) -> Result<(), String> {
++    let mut old: PAGE_PROTECTION_FLAGS = 0;
++    let size = std::mem::size_of::<usize>();
++    if unsafe { VirtualProtect(slot as *const c_void, size, PAGE_READWRITE, &mut old) } == 0 {
++        return Err("its function table could not be made writable".into());
++    }
++    unsafe { (*(slot as *const AtomicUsize)).store(value, Ordering::SeqCst) };
++    let mut again: PAGE_PROTECTION_FLAGS = 0;
++    unsafe { VirtualProtect(slot as *const c_void, size, old, &mut again) };
++    Ok(())
++}
++
++unsafe fn com(name: &[u8]) -> Option<usize> {
++    let module = unsafe { LoadLibraryA(c"ole32.dll".as_ptr().cast()) };
++    if module.is_null() {
++        return None;
++    }
++    unsafe { GetProcAddress(module, name.as_ptr()) }.map(|f| f as usize)
++}
++
++/// The default output device's `IMMDevice`, made with the given `CoCreateInstance`.
++unsafe fn default_device(create: CoCreateInstance) -> Result<usize, String> {
++    let mut enumerator = std::ptr::null_mut();
++    let hr = unsafe {
++        create(&CLSID_MM_DEVICE_ENUMERATOR, std::ptr::null_mut(), CLSCTX_ALL, &IID_IMM_DEVICE_ENUMERATOR, &mut enumerator)
++    };
++    if hr < 0 || enumerator.is_null() {
++        return Err(format!("no device enumerator ({hr:#x})"));
++    }
++    let enumerator = enumerator as usize;
++    let mut device = std::ptr::null_mut();
++    let get: unsafe extern "system" fn(usize, u32, u32, *mut *mut c_void) -> i32 =
++        unsafe { vfn(enumerator, ENUMERATOR_GET_DEFAULT_AUDIO_ENDPOINT) };
++    let hr = unsafe { get(enumerator, E_RENDER, E_CONSOLE, &mut device) };
++    unsafe { release(enumerator) };
++    if hr < 0 || device.is_null() {
++        return Err(format!("no output device ({hr:#x})"));
++    }
++    Ok(device as usize)
++}
++
++unsafe fn activate(device: usize, iid: &Guid) -> Result<usize, i32> {
++    let f: unsafe extern "system" fn(usize, *const Guid, u32, *const c_void, *mut *mut c_void) -> i32 =
++        unsafe { vfn(device, DEVICE_ACTIVATE) };
++    let mut object = std::ptr::null_mut();
++    let hr = unsafe { f(device, iid, CLSCTX_ALL, std::ptr::null(), &mut object) };
++    if hr < 0 || object.is_null() { Err(hr) } else { Ok(object as usize) }
++}
++
++unsafe fn replace_activate() -> Result<(), String> {
++    let (Some(init), Some(uninit), Some(create)) =
++        (unsafe { com(b"CoInitializeEx\0") }, unsafe { com(b"CoUninitialize\0") }, unsafe { com(b"CoCreateInstance\0") })
++    else {
++        return Err("no COM in the host".into());
++    };
++    let init: CoInitializeEx = unsafe { std::mem::transmute(init) };
++    let uninit: CoUninitialize = unsafe { std::mem::transmute(uninit) };
++    let create: CoCreateInstance = unsafe { std::mem::transmute(create) };
++    let hr = unsafe { init(std::ptr::null(), COINIT_MULTITHREADED) };
++    if hr < 0 {
++        return Err(format!("COM did not start ({hr:#x})"));
++    }
++    let result = (|| unsafe {
++        let device = default_device(create)?;
++        let client = activate(device, &IID_ISPATIAL_AUDIO_CLIENT);
++        release(device);
++        let client = client.map_err(|hr| format!("no spatial audio on the output ({hr:#x})"))?;
++        let slot = (*(client as *const *mut usize)).add(CLIENT_ACTIVATE_SPATIAL_AUDIO_STREAM);
++        let host = *slot;
++        let ours = activate_stream as *const () as usize;
++        let result = if host == ours {
++            Ok(())
++        } else {
++            ACTIVATE_STREAM.store(host, Ordering::SeqCst);
++            write_slot(slot, ours)
++        };
++        release(client);
++        result
++    })();
++    unsafe { uninit() };
++    result
++}
++
++/// The spatial client's stream activation: ours where the module comment says, else the host's.
++unsafe extern "system" fn activate_stream(client: *mut c_void, params: *const c_void, iid: *const Guid, out: *mut *mut c_void) -> i32 {
++    if let Some(hr) = unsafe { own_stream(params, iid, out) } {
++        return hr;
++    }
++    let host: ActivateStream = unsafe { std::mem::transmute(ACTIVATE_STREAM.load(Ordering::SeqCst)) };
++    unsafe { host(client, params, iid, out) }
++}
++
++// ---- The stream ----------------------------------------------------------------------------------
++
++/// One static object's buffer: written between the title's begin and end.
++struct Slot {
++    kind: u32,
++    buffer: Box<[f32]>,
++    written: bool,
++    volume: f32,
++    active: bool,
++}
++
++struct State {
++    updating: bool,
++    slots: Vec<Box<Slot>>,
++    /// Stereo frames waiting for the host's stream.
++    queue: VecDeque<[f32; 2]>,
++}
++
++struct Shared {
++    /// Frames in a block (512 at 48 kHz).
++    block: usize,
++    /// The objects' rate.
++    rate: u32,
++    /// The clock lets the title's next end signal again (under [`LOW_BLOCKS`]).
++    catch_up: AtomicBool,
++    /// The host stream's padding at the feeder's last look.
++    padding: AtomicU32,
++    /// Static object types the title asked for.
++    mask: u32,
++    /// The title's event (not ours to close).
++    title_event: usize,
++    /// The host stream's event (ours).
++    host_event: usize,
++    audio: usize,
++    render: usize,
++    /// Frames kept queued in the host's stream.
++    target: u32,
++    state: Mutex<State>,
++    /// The title was signalled since its last begin.
++    signalled: AtomicBool,
++    running: AtomicBool,
++    stop: AtomicBool,
++    invalid: AtomicBool,
++    dropped: AtomicU64,
++    fed: AtomicU64,
++    /// `LARP_SPATIAL_CAPTURE`: what the title writes, mixed, as 32-bit float stereo.
++    capture: Mutex<Option<std::fs::File>>,
++    stats: Mutex<Stats>,
++    /// The last block's hash: a block the title left as it was repeats it.
++    last_block: AtomicU64,
++}
++
++/// What a stream did in the last few seconds (logged with `LARP_SPATIAL_CAPTURE`).
++struct Stats {
++    since: std::time::Instant,
++    blocks: u64,
++    /// Blocks with sound, and those that repeat the block before.
++    sounding: u64,
++    repeated: u64,
++    fed: u64,
++    /// The feeder found the host's stream empty.
++    dry: u64,
++    /// Clock ticks skipped, the device being far enough ahead.
++    skipped: u64,
++}
++
++impl Stats {
++    fn new() -> Self {
++        Stats { since: std::time::Instant::now(), blocks: 0, sounding: 0, repeated: 0, fed: 0, dry: 0, skipped: 0 }
++    }
++}
++
++// SAFETY: the host's COM objects are free-threaded (WASAPI) and only used
++// by the feeding thread and the start/stop/reset calls; the rest is locked.
++unsafe impl Send for Shared {}
++unsafe impl Sync for Shared {}
++
++/// Blocks our queue holds at most for the title to write again at its end (catching up).
++const QUEUED_BLOCKS: usize = 3;
++/// Blocks past which a block the title writes unsignalled is dropped.
++const MOST_BLOCKS: usize = 8;
++/// The clock: blocks ahead of the device (the host's padding and our queue) under which the
++/// title's next end may signal again, and over which a tick is skipped (module comment).
++const LOW_BLOCKS: usize = 3;
++const HIGH_BLOCKS: usize = 7;
++
++impl Shared {
++    /// Signals the title at its end when the clock let it catch up and a block's room is free, or
++    /// when the output went away; else the clock signals it ([`Shared::clock`]).
++    fn signal(&self) {
++        let invalid = self.invalid.load(Ordering::SeqCst);
++        if !invalid && !self.catch_up.swap(false, Ordering::SeqCst) {
++            return;
++        }
++        let free = {
++            let state = self.state.lock().unwrap();
++            let held = state.queue.len() + if state.updating { self.block } else { 0 };
++            held + self.block <= QUEUED_BLOCKS * self.block
++        };
++        if (free || invalid) && !self.signalled.swap(true, Ordering::SeqCst) {
++            unsafe { SetEvent(self.title_event as *mut c_void) };
++        }
++    }
++
++    /// The feeding thread: the host's stream topped up to [`Shared::target`] at each of its signals.
++    fn feed(self: Arc<Self>) {
++        unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST) };
++        let padding: unsafe extern "system" fn(usize, *mut u32) -> i32 = unsafe { vfn(self.audio, AUDIO_GET_CURRENT_PADDING) };
++        let get: unsafe extern "system" fn(usize, u32, *mut *mut u8) -> i32 = unsafe { vfn(self.render, RENDER_GET_BUFFER) };
++        let put: unsafe extern "system" fn(usize, u32, u32) -> i32 = unsafe { vfn(self.render, RENDER_RELEASE_BUFFER) };
++        while !self.stop.load(Ordering::SeqCst) {
++            unsafe { WaitForSingleObject(self.host_event as *mut c_void, 20) };
++            if !self.running.load(Ordering::SeqCst) || self.invalid.load(Ordering::SeqCst) {
++                continue;
++            }
++            let mut queued = 0u32;
++            let hr = unsafe { padding(self.audio, &mut queued) };
++            if hr < 0 {
++                if hr == AUDCLNT_E_DEVICE_INVALIDATED {
++                    tracing::info!("spatial audio: the output went away; the title's next begin says so");
++                    self.invalid.store(true, Ordering::SeqCst);
++                    self.signal();
++                }
++                continue;
++            }
++            let want = self.target.saturating_sub(queued) as usize;
++            let n = want.min(self.state.lock().unwrap().queue.len());
++            if self.capture.lock().unwrap().is_some() {
++                let mut stats = self.stats.lock().unwrap();
++                stats.dry += (queued == 0) as u64;
++                stats.fed += n as u64;
++                if stats.since.elapsed().as_secs() >= 5 {
++                    let secs = stats.since.elapsed().as_secs_f64();
++                    tracing::info!(
++                        blocks_per_s = format!("{:.1}", stats.blocks as f64 / secs),
++                        sounding = stats.sounding,
++                        repeated = stats.repeated,
++                        fed_per_s = format!("{:.0}", stats.fed as f64 / secs),
++                        host_ran_dry = stats.dry,
++                        ticks_skipped = stats.skipped,
++                        "spatial audio: the last seconds"
++                    );
++                    *stats = Stats::new();
++                }
++            }
++            if n > 0 {
++                let mut data = std::ptr::null_mut();
++                if unsafe { get(self.render, n as u32, &mut data) } >= 0 && !data.is_null() {
++                    let frames = unsafe { std::slice::from_raw_parts_mut(data as *mut [f32; 2], n) };
++                    let mut state = self.state.lock().unwrap();
++                    for frame in frames.iter_mut() {
++                        *frame = state.queue.pop_front().unwrap_or([0.0, 0.0]);
++                    }
++                    drop(state);
++                    unsafe { put(self.render, n as u32, 0) };
++                    self.fed.fetch_add(n as u64, Ordering::Relaxed);
++                    self.padding.store(queued + n as u32, Ordering::Relaxed);
++                } else {
++                    self.padding.store(queued, Ordering::Relaxed);
++                }
++            } else {
++                self.padding.store(queued, Ordering::Relaxed);
++            }
++            self.signal();
++        }
++    }
++}
++
++impl Shared {
++    /// The clock: the title signalled at its block's period, as the host's stream does on an output
++    /// at the objects' rate, unless the device is [`HIGH_BLOCKS`] ahead.
++    fn clock(self: Arc<Self>) {
++        unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_HIGHEST) };
++        let period = std::time::Duration::from_nanos(self.block as u64 * 1_000_000_000 / self.rate as u64);
++        let mut next = std::time::Instant::now() + period;
++        while !self.stop.load(Ordering::SeqCst) {
++            let now = std::time::Instant::now();
++            if next > now {
++                std::thread::sleep(next - now);
++            }
++            next += period;
++            let now = std::time::Instant::now();
++            if now > next + period * 4 {
++                next = now + period;
++            }
++            if !self.running.load(Ordering::SeqCst) || self.invalid.load(Ordering::SeqCst) {
++                continue;
++            }
++            let queued = self.state.lock().unwrap().queue.len();
++            let level = queued + self.padding.load(Ordering::Relaxed) as usize;
++            if level > HIGH_BLOCKS * self.block {
++                if self.capture.lock().unwrap().is_some() {
++                    self.stats.lock().unwrap().skipped += 1;
++                }
++                continue;
++            }
++            if level < LOW_BLOCKS * self.block {
++                self.catch_up.store(true, Ordering::SeqCst);
++            }
++            if !self.signalled.swap(true, Ordering::SeqCst) {
++                unsafe { SetEvent(self.title_event as *mut c_void) };
++            }
++        }
++    }
++}
++
++#[repr(C)]
++struct Stream {
++    vtable: &'static StreamTable,
++    refs: AtomicU32,
++    shared: Arc<Shared>,
++    feeder: Mutex<Option<std::thread::JoinHandle<()>>>,
++    clock: Mutex<Option<std::thread::JoinHandle<()>>>,
++}
++
++#[repr(C)]
++struct StreamTable {
++    query_interface: unsafe extern "system" fn(*mut Stream, *const Guid, *mut *mut c_void) -> i32,
++    add_ref: unsafe extern "system" fn(*mut Stream) -> u32,
++    release: unsafe extern "system" fn(*mut Stream) -> u32,
++    get_available_dynamic_object_count: unsafe extern "system" fn(*mut Stream, *mut u32) -> i32,
++    get_service: unsafe extern "system" fn(*mut Stream, *const Guid, *mut *mut c_void) -> i32,
++    start: unsafe extern "system" fn(*mut Stream) -> i32,
++    stop: unsafe extern "system" fn(*mut Stream) -> i32,
++    reset: unsafe extern "system" fn(*mut Stream) -> i32,
++    begin_updating_audio_objects: unsafe extern "system" fn(*mut Stream, *mut u32, *mut u32) -> i32,
++    end_updating_audio_objects: unsafe extern "system" fn(*mut Stream) -> i32,
++    activate_spatial_audio_object: unsafe extern "system" fn(*mut Stream, u32, *mut *mut c_void) -> i32,
++}
++
++static STREAM_TABLE: StreamTable = StreamTable {
++    query_interface: stream_query_interface,
++    add_ref: stream_add_ref,
++    release: stream_release,
++    get_available_dynamic_object_count: stream_dynamic_count,
++    get_service: stream_get_service,
++    start: stream_start,
++    stop: stream_stop,
++    reset: stream_reset,
++    begin_updating_audio_objects: stream_begin,
++    end_updating_audio_objects: stream_end,
++    activate_spatial_audio_object: stream_activate_object,
++};
++
++#[repr(C)]
++struct Object {
++    vtable: &'static ObjectTable,
++    refs: AtomicU32,
++    shared: Arc<Shared>,
++    slot: usize,
++}
++
++#[repr(C)]
++struct ObjectTable {
++    query_interface: unsafe extern "system" fn(*mut Object, *const Guid, *mut *mut c_void) -> i32,
++    add_ref: unsafe extern "system" fn(*mut Object) -> u32,
++    release: unsafe extern "system" fn(*mut Object) -> u32,
++    get_buffer: unsafe extern "system" fn(*mut Object, *mut *mut u8, *mut u32) -> i32,
++    set_end_of_stream: unsafe extern "system" fn(*mut Object, u32) -> i32,
++    is_active: unsafe extern "system" fn(*mut Object, *mut i32) -> i32,
++    get_audio_object_type: unsafe extern "system" fn(*mut Object, *mut u32) -> i32,
++    set_position: unsafe extern "system" fn(*mut Object, f32, f32, f32) -> i32,
++    set_volume: unsafe extern "system" fn(*mut Object, f32) -> i32,
++}
++
++static OBJECT_TABLE: ObjectTable = ObjectTable {
++    query_interface: object_query_interface,
++    add_ref: object_add_ref,
++    release: object_release,
++    get_buffer: object_get_buffer,
++    set_end_of_stream: object_set_end_of_stream,
++    is_active: object_is_active,
++    get_audio_object_type: object_get_type,
++    set_position: object_set_position,
++    set_volume: object_set_volume,
++};
++
++/// Ours for a static-object float stream (module comment), with the host's
++/// output opened; `None` leaves the activation to the host.
++unsafe fn own_stream(params: *const c_void, iid: *const Guid, out: *mut *mut c_void) -> Option<i32> {
++    let mode = MODE.load(Ordering::SeqCst);
++    if mode == 0 || out.is_null() || iid.is_null() || params.is_null() {
++        return None;
++    }
++    let iid = unsafe { &*iid };
++    if *iid != IID_RENDER_STREAM && *iid != IID_RENDER_STREAM_BASE {
++        return None;
++    }
++    // PROPVARIANT: vt at 0; a BLOB's size at 8 and its data at 16.
++    let p = params as *const u8;
++    if unsafe { *(p as *const u16) } != VT_BLOB || unsafe { *(p.add(8) as *const u32) } < 40 {
++        return None;
++    }
++    let a = unsafe { *(p.add(16) as *const *const u8) };
++    if a.is_null() {
++        return None;
++    }
++    // SpatialAudioObjectRenderStreamActivationParams.
++    let format = unsafe { *(a as *const *const u8) };
++    let mask = unsafe { *(a.add(8) as *const u32) };
++    let most_dynamic = unsafe { *(a.add(16) as *const u32) };
++    let title_event = unsafe { *(a.add(24) as *const usize) };
++    if format.is_null() || most_dynamic != 0 || mask == 0 || title_event == 0 {
++        return None;
++    }
++    let tag = unsafe { *(format as *const u16) };
++    let channels = unsafe { *(format.add(2) as *const u16) };
++    let rate = unsafe { *(format.add(4) as *const u32) };
++    let bits = unsafe { *(format.add(14) as *const u16) };
++    let float = tag == 3 || (tag == 0xFFFE && unsafe { &*(format.add(24) as *const Guid) } == &SUBTYPE_FLOAT);
++    if !float || channels != 1 || bits != 32 || !(8_000..=192_000).contains(&rate) {
++        return None;
++    }
++    match unsafe { open(mode, rate) } {
++        Ok(Some((audio, render, buffer, host_event, mix))) => {
++            // 512 frames at 48 kHz: the block a 48 kHz output's host stream gives, where the title plays clean.
++            let block = ((rate as u64 * 512 + 24_000) / 48_000) as usize;
++            let shared = Arc::new(Shared {
++                block,
++                rate,
++                catch_up: AtomicBool::new(true),
++                padding: AtomicU32::new(0),
++                mask,
++                title_event,
++                host_event,
++                audio,
++                render,
++                target: (rate / 25).min(buffer.saturating_sub(block as u32)),
++                state: Mutex::new(State { updating: false, slots: Vec::new(), queue: VecDeque::with_capacity(MOST_BLOCKS * block) }),
++                signalled: AtomicBool::new(false),
++                running: AtomicBool::new(false),
++                stop: AtomicBool::new(false),
++                invalid: AtomicBool::new(false),
++                dropped: AtomicU64::new(0),
++                fed: AtomicU64::new(0),
++                capture: Mutex::new(
++                    std::env::var("LARP_SPATIAL_CAPTURE").ok().and_then(|path| std::fs::File::create(path).ok()),
++                ),
++                stats: Mutex::new(Stats::new()),
++                last_block: AtomicU64::new(0),
++            });
++            let feeder = std::thread::Builder::new()
++                .name("larp spatial feed".into())
++                .spawn({
++                    let shared = shared.clone();
++                    move || shared.feed()
++                })
++                .ok();
++            let clock = std::thread::Builder::new()
++                .name("larp spatial clock".into())
++                .spawn({
++                    let shared = shared.clone();
++                    move || shared.clock()
++                })
++                .ok();
++            let stream = Box::new(Stream {
++                vtable: &STREAM_TABLE,
++                refs: AtomicU32::new(1),
++                shared,
++                feeder: Mutex::new(feeder),
++                clock: Mutex::new(clock),
++            });
++            if STREAMS_MADE.fetch_add(1, Ordering::Relaxed) == 0 {
++                tracing::info!(
++                    objects_hz = rate,
++                    output_hz = mix,
++                    block,
++                    mask = format!("{mask:#x}"),
++                    "spatial audio: the title's stream is the layer's (said for the first)"
++                );
++            }
++            unsafe { *out = Box::into_raw(stream).cast() };
++            Some(S_OK)
++        }
++        Ok(None) => None,
++        Err(why) => {
++            tracing::warn!("spatial audio: the host's stream is used: {why}");
++            None
++        }
++    }
++}
++
++/// The host's shared stream at `rate`, or `None` in auto mode on an output at that rate.
++#[allow(clippy::type_complexity)]
++unsafe fn open(mode: u32, rate: u32) -> Result<Option<(usize, usize, u32, usize, u32)>, String> {
++    let (Some(create), Some(free)) = (unsafe { com(b"CoCreateInstance\0") }, unsafe { com(b"CoTaskMemFree\0") }) else {
++        return Err("no COM in the host".into());
++    };
++    let create: CoCreateInstance = unsafe { std::mem::transmute(create) };
++    let free: CoTaskMemFree = unsafe { std::mem::transmute(free) };
++    let device = unsafe { default_device(create)? };
++    let audio = unsafe { activate(device, &IID_IAUDIO_CLIENT) };
++    unsafe { release(device) };
++    let audio = audio.map_err(|hr| format!("no audio client ({hr:#x})"))?;
++    let fail = |why: String| {
++        unsafe { release(audio) };
++        Err(why)
++    };
++    let mix_format: unsafe extern "system" fn(usize, *mut *mut u8) -> i32 = unsafe { vfn(audio, AUDIO_GET_MIX_FORMAT) };
++    let mut mix = std::ptr::null_mut();
++    if unsafe { mix_format(audio, &mut mix) } < 0 || mix.is_null() {
++        return fail("no mix format".into());
++    }
++    let mix_rate = unsafe { *(mix.add(4) as *const u32) };
++    unsafe { free(mix.cast()) };
++    if mode == 1 && mix_rate == rate {
++        unsafe { release(audio) };
++        return Ok(None);
++    }
++    // WAVEFORMATEXTENSIBLE: stereo float at the objects' rate.
++    let mut wave = [0u32; 10];
++    let w = wave.as_mut_ptr() as *mut u8;
++    unsafe {
++        *(w as *mut u16) = 0xFFFE;
++        *(w.add(2) as *mut u16) = 2;
++        *(w.add(4) as *mut u32) = rate;
++        *(w.add(8) as *mut u32) = rate * 8;
++        *(w.add(12) as *mut u16) = 8;
++        *(w.add(14) as *mut u16) = 32;
++        *(w.add(16) as *mut u16) = 22;
++        *(w.add(18) as *mut u16) = 32;
++        *(w.add(20) as *mut u32) = 0x3;
++        std::ptr::write(w.add(24) as *mut Guid, Guid(SUBTYPE_FLOAT.0, SUBTYPE_FLOAT.1, SUBTYPE_FLOAT.2, SUBTYPE_FLOAT.3));
++    }
++    let initialize: unsafe extern "system" fn(usize, u32, u32, i64, i64, *const u8, *const Guid) -> i32 =
++        unsafe { vfn(audio, AUDIO_INITIALIZE) };
++    let hr = unsafe { initialize(audio, SHAREMODE_SHARED, STREAM_FLAGS, HOST_BUFFER, 0, w, std::ptr::null()) };
++    if hr < 0 {
++        return fail(format!("the shared stream was refused ({hr:#x})"));
++    }
++    let event = unsafe { CreateEventW(std::ptr::null(), 0, 0, std::ptr::null()) };
++    if event.is_null() {
++        return fail("no event".into());
++    }
++    let set_event: unsafe extern "system" fn(usize, *mut c_void) -> i32 = unsafe { vfn(audio, AUDIO_SET_EVENT_HANDLE) };
++    let size: unsafe extern "system" fn(usize, *mut u32) -> i32 = unsafe { vfn(audio, AUDIO_GET_BUFFER_SIZE) };
++    let service: unsafe extern "system" fn(usize, *const Guid, *mut *mut c_void) -> i32 = unsafe { vfn(audio, AUDIO_GET_SERVICE) };
++    let mut buffer = 0u32;
++    let mut render = std::ptr::null_mut();
++    if unsafe { set_event(audio, event) } < 0
++        || unsafe { size(audio, &mut buffer) } < 0
++        || unsafe { service(audio, &IID_IAUDIO_RENDER_CLIENT, &mut render) } < 0
++        || render.is_null()
++    {
++        unsafe { CloseHandle(event) };
++        return fail("the shared stream did not start".into());
++    }
++    Ok(Some((audio, render as usize, buffer, event as usize, mix_rate)))
++}
++
++unsafe extern "system" fn stream_query_interface(this: *mut Stream, iid: *const Guid, out: *mut *mut c_void) -> i32 {
++    if out.is_null() || iid.is_null() {
++        return E_POINTER;
++    }
++    let iid = unsafe { &*iid };
++    if *iid == IID_IUNKNOWN || *iid == IID_RENDER_STREAM_BASE || *iid == IID_RENDER_STREAM {
++        unsafe { stream_add_ref(this) };
++        unsafe { *out = this.cast() };
++        S_OK
++    } else {
++        unsafe { *out = std::ptr::null_mut() };
++        E_NOINTERFACE
++    }
++}
++
++unsafe extern "system" fn stream_add_ref(this: *mut Stream) -> u32 {
++    unsafe { &*this }.refs.fetch_add(1, Ordering::SeqCst) + 1
++}
++
++unsafe extern "system" fn stream_release(this: *mut Stream) -> u32 {
++    let left = unsafe { &*this }.refs.fetch_sub(1, Ordering::SeqCst) - 1;
++    if left == 0 {
++        let stream = unsafe { Box::from_raw(this) };
++        let shared = &stream.shared;
++        shared.stop.store(true, Ordering::SeqCst);
++        unsafe { SetEvent(shared.host_event as *mut c_void) };
++        if let Some(feeder) = stream.feeder.lock().unwrap().take() {
++            let _ = feeder.join();
++        }
++        if let Some(clock) = stream.clock.lock().unwrap().take() {
++            let _ = clock.join();
++        }
++        let stop: unsafe extern "system" fn(usize) -> i32 = unsafe { vfn(shared.audio, AUDIO_STOP) };
++        unsafe {
++            stop(shared.audio);
++            release(shared.render);
++            release(shared.audio);
++            CloseHandle(shared.host_event as *mut c_void);
++        }
++        let dropped = shared.dropped.load(Ordering::Relaxed);
++        if dropped != 0 {
++            tracing::warn!(dropped, "spatial audio: blocks the title wrote unsignalled past the queue were dropped");
++        }
++    }
++    left
++}
++
++unsafe extern "system" fn stream_dynamic_count(_: *mut Stream, count: *mut u32) -> i32 {
++    if count.is_null() {
++        return E_POINTER;
++    }
++    unsafe { *count = 0 };
++    S_OK
++}
++
++unsafe extern "system" fn stream_get_service(_: *mut Stream, _: *const Guid, out: *mut *mut c_void) -> i32 {
++    if !out.is_null() {
++        unsafe { *out = std::ptr::null_mut() };
++    }
++    E_NOINTERFACE
++}
++
++unsafe extern "system" fn stream_start(this: *mut Stream) -> i32 {
++    let shared = &unsafe { &*this }.shared;
++    if shared.invalid.load(Ordering::SeqCst) {
++        return AUDCLNT_E_DEVICE_INVALIDATED;
++    }
++    if !shared.running.swap(true, Ordering::SeqCst) {
++        let start: unsafe extern "system" fn(usize) -> i32 = unsafe { vfn(shared.audio, AUDIO_START) };
++        let hr = unsafe { start(shared.audio) };
++        if hr < 0 {
++            shared.running.store(false, Ordering::SeqCst);
++            return hr;
++        }
++    }
++    shared.signal();
++    S_OK
++}
++
++unsafe extern "system" fn stream_stop(this: *mut Stream) -> i32 {
++    let shared = &unsafe { &*this }.shared;
++    if shared.running.swap(false, Ordering::SeqCst) {
++        let stop: unsafe extern "system" fn(usize) -> i32 = unsafe { vfn(shared.audio, AUDIO_STOP) };
++        unsafe { stop(shared.audio) };
++    }
++    S_OK
++}
++
++unsafe extern "system" fn stream_reset(this: *mut Stream) -> i32 {
++    let shared = &unsafe { &*this }.shared;
++    {
++        let mut state = shared.state.lock().unwrap();
++        state.queue.clear();
++        state.updating = false;
++    }
++    if !shared.running.load(Ordering::SeqCst) {
++        let reset: unsafe extern "system" fn(usize) -> i32 = unsafe { vfn(shared.audio, AUDIO_RESET) };
++        unsafe { reset(shared.audio) };
++    }
++    shared.signalled.store(false, Ordering::SeqCst);
++    S_OK
++}
++
++unsafe extern "system" fn stream_begin(this: *mut Stream, dynamic: *mut u32, frames: *mut u32) -> i32 {
++    let shared = &unsafe { &*this }.shared;
++    if shared.invalid.load(Ordering::SeqCst) {
++        return AUDCLNT_E_DEVICE_INVALIDATED;
++    }
++    {
++        let mut state = shared.state.lock().unwrap();
++        if state.updating {
++            return SPTLAUDCLNT_E_OUT_OF_ORDER;
++        }
++        state.updating = true;
++        for slot in state.slots.iter_mut() {
++            slot.written = false;
++        }
++    }
++    shared.signalled.store(false, Ordering::SeqCst);
++    if !dynamic.is_null() {
++        unsafe { *dynamic = 0 };
++    }
++    if !frames.is_null() {
++        unsafe { *frames = shared.block as u32 };
++    }
++    S_OK
++}
++
++unsafe extern "system" fn stream_end(this: *mut Stream) -> i32 {
++    let shared = &unsafe { &*this }.shared;
++    {
++        let mut state = shared.state.lock().unwrap();
++        if !state.updating {
++            return SPTLAUDCLNT_E_OUT_OF_ORDER;
++        }
++        state.updating = false;
++        if state.queue.len() + shared.block > MOST_BLOCKS * shared.block {
++            shared.dropped.fetch_add(1, Ordering::Relaxed);
++        } else {
++            const HALF: f32 = std::f32::consts::FRAC_1_SQRT_2;
++            let State { slots, queue, .. } = &mut *state;
++            for f in 0..shared.block {
++                let (mut left, mut right) = (0.0f32, 0.0f32);
++                for slot in slots.iter().filter(|s| s.active && s.written) {
++                    let v = slot.buffer[f] * slot.volume;
++                    match slot.kind {
++                        0x2 | 0x20 | 0x80 | 0x200 | 0x800 | 0x2000 | 0x8000 => left += v,
++                        0x4 | 0x40 | 0x100 | 0x400 | 0x1000 | 0x4000 | 0x10000 => right += v,
++                        0x8 | 0x20000 => {
++                            left += v * HALF;
++                            right += v * HALF;
++                        }
++                        _ => {} // the low-frequency channel is not mixed into stereo
++                    }
++                }
++                queue.push_back([left, right]);
++            }
++            let mut capture = shared.capture.lock().unwrap();
++            if let Some(file) = capture.as_mut() {
++                use std::io::Write;
++                let start = queue.len() - shared.block;
++                let mut bytes = Vec::with_capacity(shared.block * 8);
++                let mut hash = 0xCBF2_9CE4_8422_2325u64;
++                let mut sounding = false;
++                for frame in queue.range(start..) {
++                    for v in frame {
++                        bytes.extend_from_slice(&v.to_le_bytes());
++                        let bits = v.to_bits();
++                        sounding |= bits & 0x7FFF_FFFF != 0;
++                        hash = (hash ^ bits as u64).wrapping_mul(0x0100_0000_01B3);
++                    }
++                }
++                let _ = file.write_all(&bytes);
++                let repeated = shared.last_block.swap(hash, Ordering::Relaxed) == hash && sounding;
++                let mut stats = shared.stats.lock().unwrap();
++                stats.blocks += 1;
++                stats.sounding += sounding as u64;
++                stats.repeated += repeated as u64;
++            }
++        }
++    }
++    shared.signal();
++    S_OK
++}
++
++unsafe extern "system" fn stream_activate_object(this: *mut Stream, kind: u32, out: *mut *mut c_void) -> i32 {
++    if out.is_null() {
++        return E_POINTER;
++    }
++    let stream = unsafe { &*this };
++    let shared = &stream.shared;
++    if kind == 0 || kind & (kind - 1) != 0 || shared.mask & kind == 0 {
++        return SPTLAUDCLNT_E_STATIC_OBJECT_NOT_AVAILABLE;
++    }
++    let slot = {
++        let mut state = shared.state.lock().unwrap();
++        if state.slots.iter().any(|s| s.kind == kind && s.active) {
++            return SPTLAUDCLNT_E_OBJECT_ALREADY_ACTIVE;
++        }
++        match state.slots.iter().position(|s| s.kind == kind) {
++            Some(i) => {
++                let s = &mut state.slots[i];
++                s.active = true;
++                s.volume = 1.0;
++                s.written = false;
++                i
++            }
++            None => {
++                state.slots.push(Box::new(Slot {
++                    kind,
++                    buffer: vec![0.0; shared.block].into_boxed_slice(),
++                    written: false,
++                    volume: 1.0,
++                    active: true,
++                }));
++                state.slots.len() - 1
++            }
++        }
++    };
++    let object = Box::new(Object { vtable: &OBJECT_TABLE, refs: AtomicU32::new(1), shared: shared.clone(), slot });
++    unsafe { *out = Box::into_raw(object).cast() };
++    S_OK
++}
++
++unsafe extern "system" fn object_query_interface(this: *mut Object, iid: *const Guid, out: *mut *mut c_void) -> i32 {
++    if out.is_null() || iid.is_null() {
++        return E_POINTER;
++    }
++    let iid = unsafe { &*iid };
++    if *iid == IID_IUNKNOWN || *iid == IID_OBJECT_BASE || *iid == IID_OBJECT {
++        unsafe { object_add_ref(this) };
++        unsafe { *out = this.cast() };
++        S_OK
++    } else {
++        unsafe { *out = std::ptr::null_mut() };
++        E_NOINTERFACE
++    }
++}
++
++unsafe extern "system" fn object_add_ref(this: *mut Object) -> u32 {
++    unsafe { &*this }.refs.fetch_add(1, Ordering::SeqCst) + 1
++}
++
++unsafe extern "system" fn object_release(this: *mut Object) -> u32 {
++    let left = unsafe { &*this }.refs.fetch_sub(1, Ordering::SeqCst) - 1;
++    if left == 0 {
++        let object = unsafe { Box::from_raw(this) };
++        if let Some(slot) = object.shared.state.lock().unwrap().slots.get_mut(object.slot) {
++            slot.active = false;
++        }
++    }
++    left
++}
++
++unsafe extern "system" fn object_get_buffer(this: *mut Object, buffer: *mut *mut u8, length: *mut u32) -> i32 {
++    if buffer.is_null() || length.is_null() {
++        return E_POINTER;
++    }
++    let object = unsafe { &*this };
++    let mut state = object.shared.state.lock().unwrap();
++    if !state.updating {
++        return SPTLAUDCLNT_E_OUT_OF_ORDER;
++    }
++    let Some(slot) = state.slots.get_mut(object.slot) else {
++        return SPTLAUDCLNT_E_OUT_OF_ORDER;
++    };
++    slot.written = true;
++    unsafe {
++        *buffer = slot.buffer.as_mut_ptr().cast();
++        *length = (slot.buffer.len() * 4) as u32;
++    }
++    S_OK
++}
++
++unsafe extern "system" fn object_set_end_of_stream(_: *mut Object, _: u32) -> i32 {
++    S_OK
++}
++
++unsafe extern "system" fn object_is_active(this: *mut Object, active: *mut i32) -> i32 {
++    if active.is_null() {
++        return E_POINTER;
++    }
++    let object = unsafe { &*this };
++    let on = object.shared.state.lock().unwrap().slots.get(object.slot).is_some_and(|s| s.active);
++    unsafe { *active = on as i32 };
++    S_OK
++}
++
++unsafe extern "system" fn object_get_type(this: *mut Object, kind: *mut u32) -> i32 {
++    if kind.is_null() {
++        return E_POINTER;
++    }
++    let object = unsafe { &*this };
++    let k = object.shared.state.lock().unwrap().slots.get(object.slot).map_or(0, |s| s.kind);
++    unsafe { *kind = k };
++    S_OK
++}
++
++unsafe extern "system" fn object_set_position(_: *mut Object, _: f32, _: f32, _: f32) -> i32 {
++    S_OK
++}
++
++unsafe extern "system" fn object_set_volume(this: *mut Object, volume: f32) -> i32 {
++    let object = unsafe { &*this };
++    if let Some(slot) = object.shared.state.lock().unwrap().slots.get_mut(object.slot) {
++        slot.volume = volume.clamp(0.0, 1.0);
++    }
++    S_OK
++}

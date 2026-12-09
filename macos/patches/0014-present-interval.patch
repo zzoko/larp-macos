@@ -1,0 +1,52 @@
+Local (macOS): LARP_PRESENT_INTERVAL (0-4, default 0) is the sync interval of every present, the title's frames
+and frame generation's pictures alike; above 0 tearing is not asked for. At 0 (as before) presents go out at
+once: fine while macOS shows the window directly, choppy when it composites it (an overlay, a recording).
+run.sh sets 1.
+---
+--- a/crates/larp-gpu/src/host.rs	2026-12-07 03:11:51
++++ b/crates/larp-gpu/src/host.rs	2026-12-07 03:11:51
+@@ -11733,11 +11733,22 @@
+     if TEARING.load(Ordering::Relaxed) { DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING } else { DXGI_SWAP_CHAIN_FLAG(0) }
+ }
+ 
+-/// The flags of a present at interval 0 ([`TEARING`]).
++/// The flags of a present: tearing allowed at interval 0 ([`TEARING`]), never with a sync
++/// interval (D3D12 refuses the two together).
+ pub(crate) fn present_flags() -> DXGI_PRESENT {
+-    if TEARING.load(Ordering::Relaxed) { DXGI_PRESENT_ALLOW_TEARING } else { DXGI_PRESENT(0) }
++    if TEARING.load(Ordering::Relaxed) && present_interval() == 0 { DXGI_PRESENT_ALLOW_TEARING } else { DXGI_PRESENT(0) }
+ }
+ 
++/// Local (macOS): `LARP_PRESENT_INTERVAL` (0-4, default 0), the refreshes each present waits for.
++/// At 0 a present goes out at once (tearing allowed): fine while macOS shows the window directly,
++/// choppy once it composites it (an overlay, a recording), when the compositor takes whichever
++/// picture is newest at each refresh and frame generation's pairs come out unevenly. At 1 presents
++/// keep to the display's refresh in both.
++pub(crate) fn present_interval() -> u32 {
++    static INTERVAL: std::sync::OnceLock<u32> = std::sync::OnceLock::new();
++    *INTERVAL.get_or_init(|| std::env::var("LARP_PRESENT_INTERVAL").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(0).min(4))
++}
++
+ struct Presenter {
+     swap_chain: IDXGISwapChain3,
+     width: u32,
+@@ -12476,7 +12487,7 @@
+             {
+                 let _zone = larp_tracy::zone!("swap chain Present");
+                 let called = std::time::Instant::now();
+-                presented(p.swap_chain.Present(0, present_flags()));
++                presented(p.swap_chain.Present(present_interval(), present_flags()));
+                 if flown != 0 {
+                     present_ahead(flown, air, called.elapsed());
+                 }
+--- a/crates/larp-gpu/src/dlssfg.rs	2026-12-07 03:11:51
++++ b/crates/larp-gpu/src/dlssfg.rs	2026-12-07 03:11:51
+@@ -1017,7 +1017,7 @@
+     fn present(&self) {
+         let _zone = larp_tracy::zone!("frame generation: swap chain Present");
+         // SAFETY: our swap chain, whose current buffer a list on the queue writes.
+-        crate::host::presented(unsafe { self.swap_chain.Present(0, crate::host::present_flags()) });
++        crate::host::presented(unsafe { self.swap_chain.Present(crate::host::present_interval(), crate::host::present_flags()) });
+         PRESENTED.fetch_add(1, Relaxed);
+     }
+ 

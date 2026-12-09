@@ -1,0 +1,40 @@
+Local (macOS): LARP_FULL_BARRIER=dispatch, a full global barrier behind each title dispatch (run.sh sets it
+with D3DM_MTL4=1 only).
+
+D3DMetal's Metal 4 path does not order a compute dispatch before what follows as Metal 3's hazard tracking
+does; the auto-exposure's 1x1 average luminance read as zero and the picture was white. Widening the title's
+barriers (ALL_SHADING -> ALL) or a full barrier at each title barrier call did not fix it; this does. Measured
+in the spawn room: Metal 4 with it 9.3 fps, Metal 3 9.6 fps.
+---
+--- a/crates/larp-gpu/src/barriers.rs	2026-12-07 01:00:15
++++ b/crates/larp-gpu/src/barriers.rs	2026-12-07 01:00:15
+@@ -981,6 +981,19 @@
+     record(&list.list7, &[wait.global()], &[]);
+ }
+ 
++/// Local (macOS): `LARP_FULL_BARRIER=dispatch` records a full global barrier (everything before,
++/// everything after) behind each title dispatch. D3DMetal's Metal 4 path (D3DM_MTL4=1) does not
++/// order a dispatch before what follows it as Metal 3's hazard tracking does, and the title leaves
++/// some of that order unstated: the auto-exposure's 1x1 average luminance (written by a compute
++/// program) reads as zero and the picture is white. Neither widening the title's barriers' sync
++/// scopes nor a full barrier at each of the title's barrier calls was enough; this is.
++pub(crate) fn full_after_dispatch(list: &HostList) {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    if *ON.get_or_init(|| std::env::var("LARP_FULL_BARRIER").is_ok_and(|v| v == "dispatch")) {
++        record(&list.list7, &[FULL], &[]);
++    }
++}
++
+ /// One `Barrier` call of the global barriers `globals` and the texture
+ /// barriers `textures` (not both empty), a group of each kind there is.
+ fn record(list7: &ID3D12GraphicsCommandList7, globals: &[Global], textures: &[Texture]) {
+--- a/crates/larp-gpu/src/draw.rs	2026-12-07 01:00:15
++++ b/crates/larp-gpu/src/draw.rs	2026-12-07 01:00:15
+@@ -3869,6 +3869,7 @@
+             // SAFETY: an open list with everything set.
+             _ => unsafe { list.list.Dispatch(x, y, z) },
+         }
++        crate::barriers::full_after_dispatch(list);
+         #[cfg(feature = "diagnostics")]
+         crate::passrec::after(list, recorded);
+         #[cfg(feature = "diagnostics")]

@@ -1,0 +1,29 @@
+From the earlier macOS port (branch mac, commits 7eab0ad, d0e3e02, c0ee12c, 7df81ce), kept after an audit
+of what those commits held; applied to the original larp source.
+
+LARP_CARD_BUDGET_MB=<n>: the budget of the card's memory the layer goes by.
+On a Mac the card's memory is the machine's own; D3DMetal offers three quarters of it, beside what this process
+holds itself.
+---
+diff --git a/crates/larp-gpu/src/host.rs b/crates/larp-gpu/src/host.rs
+--- a/crates/larp-gpu/src/host.rs
++++ b/crates/larp-gpu/src/host.rs
+@@ -12705,6 +12705,18 @@
+                 .QueryVideoMemoryInfo(0, DXGI_MEMORY_SEGMENT_GROUP_NON_LOCAL, &mut shared)
+                 .ok()?;
+         }
++        // Local (macOS): on a Mac the "card" is the PC's own memory, and
++        // D3DMetal gives three quarters of it as the budget (18,186 MB of
++        // 24 GB), beside the gigabytes this process holds itself: the layer
++        // filled it and the title then failed. `LARP_CARD_BUDGET_MB` is the
++        // budget the layer goes by instead (never more than the system's).
++        static OURS: std::sync::OnceLock<Option<u64>> = std::sync::OnceLock::new();
++        if let Some(ours) = *OURS.get_or_init(|| {
++            std::env::var("LARP_CARD_BUDGET_MB").ok()?.trim().parse::<u64>().ok().map(|mb| mb << 20)
++        }) {
++            own.Budget = own.Budget.min(ours);
++            shared.Budget = shared.Budget.min(ours);
++        }
+         // The card's budget moved by 256 MB or more since the last look:
+         // said at once, with what was in use at the last look, so the log
+         // has the moment. (It fell from 11,242 MB to some 10,300 MB with

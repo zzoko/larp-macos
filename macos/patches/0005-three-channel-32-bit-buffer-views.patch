@@ -1,0 +1,185 @@
+From the earlier macOS port (branch mac, commits 7eab0ad, d0e3e02, c0ee12c, 7df81ce), kept after an audit
+of what those commits held; applied to the original larp source.
+
+LARP_SPLIT_RGB32=1, the layer's side: a typed buffer view of three 32-bit channels is made as a view of one channel
+with three elements for each. Metal has no such buffer; D3DMetal makes it of two channels and every element is read
+at the wrong bytes. The translator's side is in patch 0006.
+---
+diff --git a/crates/larp-gpu/src/descriptor/host.rs b/crates/larp-gpu/src/descriptor/host.rs
+--- a/crates/larp-gpu/src/descriptor/host.rs
++++ b/crates/larp-gpu/src/descriptor/host.rs
+@@ -2205,7 +2205,8 @@
+ /// never read back.
+ pub(crate) struct Shifts {
+     card: *mut u32,
+-    /// The shift each dword holds (0, 4, 8 or 12: `raw_window`).
++    /// The shift each dword holds (0, 4, 8 or 12: `raw_window`), or the
++    /// mark of a typed view split in three ([`split_in_three`]).
+     held: Box<[std::sync::atomic::AtomicU8]>,
+ }
+ // SAFETY: the mapping stands for the run; a slot's dword has one writer at a
+@@ -2450,6 +2451,62 @@
+     })
+ }
+ 
++/// Whether a typed buffer view of three 32-bit channels is made as a view
++/// of one (`LARP_SPLIT_RGB32=1`; `larp-shader` reads it too, and its typed
++/// accesses then ask the slot's dword of the shifts' table whether the view
++/// is so: `larp_shader::emit::SPLIT_IN_THREE`).
++fn split_rgb32() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var("LARP_SPLIT_RGB32").as_deref() == Ok("1"))
++}
++
++/// For a typed buffer view format of three 32-bit channels: the format of
++/// one such channel in its number format, and what the slot's dword of the
++/// shifts' table says of a view made in it with three elements for each of
++/// the title's (`larp_shader::emit::SPLIT_IN_THREE`). Metal has no texture
++/// buffer of three 32-bit channels: D3DMetal makes the view of two
++/// ("R32G32B32 typed buffers not supported, using R32G32 instead"), whose
++/// elements are 8 bytes over the title's elements of 12.
++fn split_in_three(format: DXGI_FORMAT) -> Option<(DXGI_FORMAT, u32)> {
++    use larp_shader::emit::{SPLIT_IN_THREE, SPLIT_INTEGER};
++    Some(match format {
++        DXGI_FORMAT_R32G32B32_FLOAT => (DXGI_FORMAT_R32_FLOAT, SPLIT_IN_THREE),
++        DXGI_FORMAT_R32G32B32_UINT => (DXGI_FORMAT_R32_UINT, SPLIT_IN_THREE | SPLIT_INTEGER),
++        DXGI_FORMAT_R32G32B32_SINT => (DXGI_FORMAT_R32_SINT, SPLIT_IN_THREE | SPLIT_INTEGER),
++        _ => return None,
++    })
++}
++
++/// A typed buffer view of `format`, `first` and `count` as the one the host
++/// makes with [`split_rgb32`]: of one channel and three times the elements
++/// where the format is of three 32-bit channels, with the slot's mark
++/// ([`split_in_three`]); none for any other view, and with the switch off.
++/// Says once that the title has such views, and counts them (diagnostics).
++fn split_view(format: DXGI_FORMAT, first: u64, count: u32, unordered: bool) -> Option<(DXGI_FORMAT, u64, u32, u32)> {
++    let (one, mark) = split_in_three(format)?;
++    let on = split_rgb32();
++    static SAID: std::sync::Once = std::sync::Once::new();
++    SAID.call_once(|| {
++        tracing::info!(
++            format = format.0,
++            unordered,
++            split = on,
++            "buffer view: typed, of three 32-bit channels (R32G32B32); with LARP_SPLIT_RGB32=1 such views are \
++             made of one channel and three times the elements, and typed loads read them channel by channel"
++        );
++    });
++    #[cfg(feature = "diagnostics")]
++    {
++        use crate::nullviews::{BUFFER_MADE, MADE_SPLIT, MADE_THREE};
++        BUFFER_MADE[MADE_THREE].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++        BUFFER_MADE[MADE_SPLIT].fetch_add(u64::from(on), std::sync::atomic::Ordering::Relaxed);
++    }
++    if !on {
++        return None;
++    }
++    Some((one, first.checked_mul(3)?, count.checked_mul(3)?, mark))
++}
++
+ fn buffer_srv(
+     address: u64,
+     len: u64,
+@@ -2572,6 +2629,20 @@
+         #[cfg(feature = "diagnostics")]
+         crate::nullviews::BUFFER_MADE[crate::nullviews::MADE_AS_FLOAT].fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+     }
++    // One of three 32-bit channels as one of one channel, from the same
++    // bytes ([`split_view`]): its elements are then of 4 bytes below, on
++    // whose grid the copy's bytes mostly lie already.
++    let mut split = 0;
++    if typed {
++        // SAFETY: a buffer view's union member.
++        let b = unsafe { &mut desc.Anonymous.Buffer };
++        if let Some((one, first, count, mark)) = split_view(desc.Format, b.FirstElement, b.NumElements, false) {
++            desc.Format = one;
++            b.FirstElement = first;
++            b.NumElements = count;
++            split = mark;
++        }
++    }
+     let element = element_size(&desc);
+     // SAFETY: a buffer view's union member.
+     let buffer = unsafe { &mut desc.Anonymous.Buffer };
+@@ -2652,7 +2723,7 @@
+         window.map(|w| w.2),
+         offset,
+     );
+-    Some((on_grid, shift))
++    Some((on_grid, shift | split))
+ }
+ 
+ /// An unordered access view of title buffer memory at `address` (`len`
+@@ -2682,6 +2753,22 @@
+     // SAFETY: a buffer view's union member.
+     #[cfg(feature = "diagnostics")]
+     let title = unsafe { desc.Anonymous.Buffer };
++    // A typed view of three 32-bit channels as one of one channel, as
++    // `buffer_srv_on` makes it ([`split_view`]).
++    let mut split = 0;
++    {
++        // SAFETY: a buffer view's union member.
++        let b = unsafe { &mut desc.Anonymous.Buffer };
++        if b.StructureByteStride == 0
++            && b.Flags.0 & D3D12_BUFFER_UAV_FLAG_RAW.0 == 0
++            && let Some((one, first, count, mark)) = split_view(desc.Format, b.FirstElement, b.NumElements, true)
++        {
++            desc.Format = one;
++            b.FirstElement = first;
++            b.NumElements = count;
++            split = mark;
++        }
++    }
+     let format = desc.Format;
+     // SAFETY: a buffer view's union member.
+     let buffer = unsafe { &mut desc.Anonymous.Buffer };
+@@ -2759,7 +2846,7 @@
+         window.map(|w| w.2),
+         offset,
+     );
+-    Some((Some(shadow.buffer.clone()), shift))
++    Some((Some(shadow.buffer.clone()), shift | split))
+ }
+ 
+ /// Whether the mips and slices a view names are ones `texture` has.
+diff --git a/crates/larp-gpu/src/nullviews.rs b/crates/larp-gpu/src/nullviews.rs
+--- a/crates/larp-gpu/src/nullviews.rs
++++ b/crates/larp-gpu/src/nullviews.rs
+@@ -213,11 +213,15 @@
+ /// Typed buffer views made, since the last line: not on an element of
+ /// their copy, made on a buffer of the same bytes on the grid
+ /// (`crate::shadow::Shadow::on_element`), all, then of 12-byte elements; typeless
+-/// typed views made as their float format.
+-pub(crate) static BUFFER_MADE: [AtomicU64; 3] = [const { AtomicU64::new(0) }; 3];
++/// typed views made as their float format; typed views of three 32-bit
++/// channels (R32G32B32) asked for, and those of them made as views of one
++/// channel (`LARP_SPLIT_RGB32`, `crate::descriptor::host` `split_view`).
++pub(crate) static BUFFER_MADE: [AtomicU64; 5] = [const { AtomicU64::new(0) }; 5];
+ pub(crate) const MADE_ON_GRID: usize = 0;
+ pub(crate) const MADE_ON_GRID_12: usize = 1;
+ pub(crate) const MADE_AS_FLOAT: usize = 2;
++pub(crate) const MADE_THREE: usize = 3;
++pub(crate) const MADE_SPLIT: usize = 4;
+ /// Buffer views made (not null) since the last line, shader views and
+ /// unordered access views, by how: a structured view as a raw view from
+ /// the 16 bytes at or below its bytes, by the bytes it begins early (0, 4,
+@@ -381,7 +385,8 @@
+     tracing::debug!(
+         "  buffer views stages read as null, per frame: entries by why [{}]; stage binds with one, by why [{}]; by \
+          program, most first ({} programs) [{}]; typed views not on an element of their copy made on a buffer on its \
+-         grid {:.1} ({:.1} of 12-byte elements), typeless typed views made as their float format {:.1}",
++         grid {:.1} ({:.1} of 12-byte elements), typeless typed views made as their float format {:.1}; typed views of three 32-bit channels (R32G32B32) \
++         {:.1}, of them split in three one-channel elements (LARP_SPLIT_RGB32) {:.1}",
+         by_why(&entries, frames),
+         by_why(&stage_binds, frames),
+         programs.len(),
+@@ -389,6 +394,8 @@
+         made[MADE_ON_GRID],
+         made[MADE_ON_GRID_12],
+         made[MADE_AS_FLOAT],
++        made[MADE_THREE],
++        made[MADE_SPLIT],
+     );
+     let mut mismatched: Vec<(String, u64)> = {
+         let mut t = MISMATCH_TOTALS.lock().unwrap_or_else(|e| e.into_inner());
