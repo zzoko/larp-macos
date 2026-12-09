@@ -8,7 +8,9 @@ LARP_MIN_MACOS=27
 
 larp_require() {
   local problems=() chip gen os
-  if [ "$(uname -m)" != arm64 ]; then
+  # Apple Silicon however this shell runs: under Rosetta (a Terminal set to "Open using Rosetta", an Intel
+  # Homebrew shell) uname -m says x86_64, while hw.optional.arm64 still says 1 (it is absent on an Intel Mac).
+  if [ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" != 1 ]; then
     problems+=("this is not an Apple Silicon Mac (D3DMetal runs on Apple Silicon only)")
   else
     chip="$(sysctl -n machdep.cpu.brand_string 2>/dev/null || true)"
