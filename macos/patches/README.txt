@@ -100,6 +100,8 @@ for it; FSR's frame generation is the one here.
 
 0014 adds LARP_PRESENT_INTERVAL, the sync interval of every present (run.sh: 1, vsync). larp presents at 0
 with tearing allowed, which turned choppy whenever macOS composited the window (an overlay, a recording).
+The F10 menu's Sync interval is the game's own setting and doesn't change this: it only sets the frame rate
+while the frame-rate cap is 0, which the menu doesn't offer.
 
 0015 is the input freeze after an F10 upscaler change or a long pause: the title walks keyboard readings from
 the last one it took; with only 32 kept, a stall left its reference behind, larp answered REFERENCE_TOO_OLD on
