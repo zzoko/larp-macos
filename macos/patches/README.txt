@@ -31,6 +31,8 @@ PATCH INDEX (one line each; the notes further down and the top of each file say 
         (0019's bars; larp's mouse and keyboard, bindings.ini)
   0022  a pad that comes later is found: SDL started again every 3 s   (always on)
         while no pad is open (turned on, or back after a pause)
+  0023  mouse clicks held during the pipelines' warm-up, as the pad    (always on)
+        (the menu waits, not a black loading screen; hover still selects)
 
   Not patches, set in run.sh: D3DM_MTL4=0 (Metal 3; Metal 4 measured slower), D3DM_ENABLE_METALFX=1 (DLSS
   upscaling on MetalFX), LARP_ALIAS_SHARE=1, WINEMSYNC=1, ROSETTA_ADVERTISE_AVX=1. Shader-translation switches
@@ -155,6 +157,13 @@ go of after the game had been paused (SIGSTOP) for 29 minutes while macOS kept i
 pad thread now stops SDL and starts it again every 3 s (the same hints, its gamepads only), which lists the pads
 there are then; with a pad open nothing changes. Tested in play: a DualSense turned off and on came back by itself
 (21 s from off to back, the time it was off included).
+
+0023 holds mouse clicks while larp makes the title's pipelines at the start, as it already holds the pad and the
+keys: the title stays at its menu. larp adds the mouse's presses (a left click is A on a menu) to the pad after
+that hold, from the window's messages, so a click went through: the world started and stood on a black loading
+screen until the last pipeline was made (6 min 40 s, with 18,944 still queued, in one run). Now a click does
+nothing until the progress bar at the top is gone, and the cursor still highlights what it points at. Tested in
+play: clicks during the warm-up did nothing.
 
 UPDATING LARP (maintainers; not for players, the README tells them to leave larp/ alone)
 

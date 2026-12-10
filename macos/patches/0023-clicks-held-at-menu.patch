@@ -1,0 +1,23 @@
+Local (macOS): mouse clicks wait for the title's pipelines, as the pad and the keys do.
+
+While the layer makes the title's pipelines it holds the title at its menu: the pad reaches it at rest and no key
+reaches it (held_at_menu). The mouse's presses (a left click is A on a menu: mnk, menumouse) are added to the pad
+after that, from the window's messages, so a click went through: the world started and stood on its loading
+screen, black, until the last pipeline was made. They are held too now. The cursor still selects what it points at.
+---
+--- a/crates/larp-hle/src/modules/gameinput.rs
++++ b/crates/larp-hle/src/modules/gameinput.rs
+@@ -763,6 +763,13 @@
+             None if HOST_PAD_USED.load(Ordering::Relaxed) => PadState::default(),
+             None => fallback(&keys),
+         };
++        // Local (macOS): the mouse's presses (`mnk`, `menumouse`) come from the
++        // window's messages, not from `keys`, so the hold while the pipelines
++        // are made (`held_at_menu`) did not reach them: a click on the menu
++        // started the world, which then stood on its loading screen until the
++        // last pipeline was made. Held like the pad's and the keys' (still
++        // sampled, so no click is kept for later).
++        let typed = if larp_gpu::pipeline::holding_input() { PadState::default() } else { typed };
+         self.update(devices, PAD, Some(Value::Pad(with_keys(pad, &typed))), now, &mut events);
+         self.update(devices, KEYBOARD, Some(Value::Keys(keys)), now, &mut events);
+         events
