@@ -7,7 +7,7 @@ Runs an Xbox Series title on an Apple Silicon Mac: the official larp compatibili
 
 larp, the macOS compatibility patches and the supported game build were tested together and are updated together in this repository. Don't drop a newer larp into `larp/`: the patches will no longer apply correctly.
 
-**Performance will be further improved as CNF upstream updates are available.**
+> **Performance will be further improved as CNF upstream updates are available.**
 
 ## Requirements
 
