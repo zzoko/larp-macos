@@ -1,9 +1,9 @@
 # larp-macos
 
-Runs an Xbox Series title on an Apple Silicon Mac: the official larp compatibility layer with the macOS fixes it needs (in `macos/`), run through CrossOver Preview's D3DMetal and Rosetta 2.
-
-> [IMPORTANT!]
+> [!IMPORTANT]
 > **No game files are included.** Bring your own legally obtained copy of the title. Setup asks for the folder, and it runs from there, read-only.
+
+Runs an Xbox Series title on an Apple Silicon Mac: the official larp compatibility layer with the macOS fixes it needs (in `macos/`), run through CrossOver Preview's D3DMetal and Rosetta 2.
 
 larp, the macOS compatibility patches and the supported game build were tested together and are updated together in this repository. Don't drop a newer larp into `larp/`: the patches will no longer apply correctly.
 
@@ -78,7 +78,8 @@ Rosetta 2                    runs all the x86-64 code (game, larp, Wine) on Appl
 macOS · Metal · Apple GPU
 ```
 
-## larp
+<details>
+<summary><h2>larp</h2></summary>
 
 larp is made by CNF: thanks to them for creating it and doing the heavy lifting; this repository only adds
 what macOS needs on top.
@@ -89,10 +90,15 @@ unchanged; the macOS layer's patches are applied to a copy when it is built. `bi
 Windows setup downloads DLSS and FSR rather than shipping them; `bin/dlss` and `bin/fsr` keep the earlier
 release's copies, the same versions it pins (`bin/RUNTIME.txt`).
 
-## Licenses and credits
+</details>
+
+<details>
+<summary><h2>Licenses and credits</h2></summary>
 
 larp is GPL-3.0 (`LICENSE`); the patches and scripts here are under the same licence. larp builds on
 [VIctory](https://github.com/Marvisak/VIctory) and [XCL](https://github.com/ivall/xcl). `bin/` holds
 redistributable runtime files of NVIDIA (DLSS), AMD (FidelityFX), SDL, Microsoft (D3D12 Agility SDK, MSVC
 runtime) from larp's release packages; `macos/tools/dxc` is Microsoft's DirectX Shader Compiler and
 `macos/preload/d3dcompiler_47.dll` Microsoft's HLSL compiler. The game is not included.
+
+</details>
