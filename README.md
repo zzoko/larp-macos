@@ -9,18 +9,22 @@ larp, the macOS compatibility patches and the supported game build were tested t
 
 ## Requirements
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/requirements-dark.svg">
+  <img alt="Mac: Apple M3 or newer (enforced), M5 Pro or better recommended. Memory: 24 GB or more; recommended 32 GB for Series S, 48 GB for Series X. macOS: 27 or newer (enforced), tested with 27.2.1. CrossOver: Preview 27.0.0.41303 or newer with D3DMetal 4 or newer (enforced), tested with D3DMetal 4.0b3. Title: your own Xbox Series files at the supported build (enforced)." src="docs/requirements-light.svg" width="100%">
+</picture>
+
+<details>
+<summary>Also needed: python3, and the tools to rebuild</summary>
+
 | | |
 |---|---|
-| Mac | Minimum: Apple M3 or newer (enforced: hardware ray tracing), recommended for playing M5 Pro or better. Performance will improve as upstream improvements are available. |
-| Memory | 24 GB minimum (tested; it already swaps); 48 GB comfortable, and recommended for Series X |
-| macOS | 27 or newer (enforced); tested on 27.2 |
-| CrossOver | CrossOver Preview 27.0.0.41303 or newer, whose D3DMetal (`lib/apple_gptk`) is 4 or newer (both enforced); tested: 27.0.0.41303 with D3DMetal 4.0b3, newer ones get an "untested" notice at each launch |
-| Game | the title's Xbox Series files, at the supported build (enforced: read from the folder's `MicrosoftGame.Config`; the patches, the replacement shaders and larp's own per-build fixes are made for that build) |
 | python3 | Apple's Command Line Tools (`xcode-select --install`) or Homebrew's; setup checks and offers it |
 | To rebuild only | Homebrew `mingw-w64 llvm lld`, `rustup` with the toolchain in `larp/rust-toolchain.toml` and target `x86_64-pc-windows-gnullvm` |
 
-These are checked by `setup.sh` and at every launch (`macos/src/require.sh`); `LARP_SKIP_CHECKS=1` runs
-anyway, untested.
+</details>
+
+`LARP_SKIP_CHECKS=1` skips the requirement checks and continues with unmet requirements.
 
 ## Quick start
 
@@ -55,6 +59,7 @@ macos/     the macOS layer
   src/       build scripts, maskfix sources, find-sites.py
   tools/     dxc (shader compiler), gnullvm-cc.sh (linker wrapper); preload/ Microsoft's d3dcompiler_47
 bin/       larp's runtime files from its release package (DLSS, FSR, SDL3, D3D12, MSVC); see bin/RUNTIME.txt
+docs/      README images and their generator
 options.ini   larp's options: the output size, the add-ons you own, the stream budget (the frame-rate cap
               is the in-game F10 menu's)
 bindings.ini  mouse and keyboard: what each key and button does, and the mouse's sensitivity
