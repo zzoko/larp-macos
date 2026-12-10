@@ -1,7 +1,7 @@
 # larp-macos
 
 > [!IMPORTANT]
-> **No game files are included.** Bring your own legally obtained copy of the title. Setup asks for the folder, and it runs from there, read-only.
+> **No title files are included.** Bring your own legally obtained copy of the title. Setup asks for the folder, and it runs from there, read-only.
 
 Runs an Xbox Series title on an Apple Silicon Mac: the official larp compatibility layer with the macOS fixes it needs (in `macos/`), run through CrossOver Preview's D3DMetal and Rosetta 2.
 
