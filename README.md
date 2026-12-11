@@ -54,7 +54,7 @@ Without questions (for scripts): `./setup.sh --game <folder> [--console s|x] [--
 ```
 larp/      the official larp source, unmodified (the macOS changes are applied at build time)
 macos/     the macOS layer
-  patches/   0001–0012, 0014, 0015, 0018–0023 (0013, 0016, 0017 retired): what each fixes and which
+  patches/   0001–0012, 0014, 0015, 0018–0024 (0013, 0016, 0017 retired): what each fixes and which
              switch it uses (patches/README.txt: index first)
   run.sh     the launcher; its top lists every variable, its default and its patch
   Play.command, setup's builds: larp-mac.exe, maskfix*, shader-replace/ (prebuilt, rebuilt by setup --build)

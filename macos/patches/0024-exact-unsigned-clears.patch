@@ -1,0 +1,266 @@
+Local (macOS): unsigned integer render targets cleared past their largest value get the value D3D12 gives.
+
+D3D12 converts a render-target clear colour to an unsigned integer format by saturating it: +inf, and anything
+past the format's largest value, clears to that largest value (0xffffffff for 32 bits). D3DMetal hands such a
+colour to Metal as the float (at least 0), and Metal's conversion, in the x86 code Rosetta runs, turns +inf
+into 0 and wraps what lies past 2^32. The depth of field's half-resolution transparent-depth target (R32_UINT)
+is cleared to +inf every frame for 0xffffffff, "no transparent surface here"; it held 0, so the pass that makes
+the half-resolution blur radius took a surface to stand at the camera in every pixel, and every pixel of each
+tile the blur ran on was blurred whatever its depth: the depth of field came out in tile-shaped patches, a
+straight cut across the picture where a row of tiles ended, the lower halves of sharp characters blurred, and
+bright points smeared into blocks. Recorded with the pass recorder: 93 frames, the target 0 in every texel
+right after the clear. Such clears now go through an unordered access view of ours
+(ClearUnorderedAccessViewUint, whose integers D3DMetal hands to Metal as they are), between barriers from the
+render-target layout and back, with the values D3D12 gives; a target without unordered access, or a view
+other than of a 2D texture or array, is cleared as before, and so is every other clear.
+---
+--- a/crates/larp-gpu/src/barriers.rs
++++ b/crates/larp-gpu/src/barriers.rs
+@@ -358,6 +358,30 @@
+         _ => return None,
+     };
+     Some(around(texture, [0, 0, 0, 0, 0, 0], layout, ACCESS_COPY_SOURCE))
++}
++
++/// Local (macOS): the two barriers around an unordered access clear of ours
++/// of the subresources `sub` of a title texture where the title clears it
++/// as a render target (`crate::list`'s clears of unsigned integer targets):
++/// from RENDER_TARGET, the layout the title's clear needs, to
++/// UNORDERED_ACCESS and back.
++pub(crate) fn target_cleared_as_unordered(texture: &ID3D12Resource, sub: [u32; 6]) -> [Texture; 2] {
++    use windows::core::Interface;
++    const SYNC_RENDER_TARGET: u32 = 0x40;
++    const SYNC_CLEAR_UNORDERED_ACCESS_VIEW: u32 = 0x8000;
++    const ACCESS_RENDER_TARGET: u32 = 0x8;
++    let resource = texture.as_raw();
++    let target = (SYNC_RENDER_TARGET, ACCESS_RENDER_TARGET, LAYOUT_RENDER_TARGET);
++    let cleared = (SYNC_CLEAR_UNORDERED_ACCESS_VIEW, ACCESS_UNORDERED_ACCESS, LAYOUT_UNORDERED_ACCESS);
++    let barrier = |a: (u32, u32, u32), b: (u32, u32, u32)| Texture {
++        sync: [a.0, b.0],
++        access: [a.1, b.1],
++        layout: [a.2, b.2],
++        resource,
++        sub,
++        flags: 0,
++    };
++    [barrier(target, cleared), barrier(cleared, target)]
+ }
+ 
+ /// One `Barrier` call of the texture barriers `barriers` into `list`, a
+--- a/crates/larp-gpu/src/list.rs
++++ b/crates/larp-gpu/src/list.rs
+@@ -1663,14 +1663,211 @@
+     #[cfg(feature = "diagnostics")]
+     crate::passrec::clear(list, record.resource as usize, || format!("colour to {color:?}, {count} rectangles"));
+     const RENDER_TARGET: u32 = 0x4;
++    uses(list, record.resource, RENDER_TARGET);
++    // Local (macOS): an unsigned integer target cleared past its largest
++    // value (+inf above all) is cleared to the value D3D12 gives through an
++    // unordered access view of ours ([`uint_clear_values`]).
++    if let Some(values) = uint_clear_values(texture, &record, color)
++        && clear_uint_exactly(this, list, host, texture, &record, &values, rects)
++    {
++        return;
++    }
+     let rtv = host.rtv(0, Some(texture), record.desc().as_ref());
+     // SAFETY: an open list, a fresh view of a live texture.
+-    unsafe {
+-        uses(list, record.resource, RENDER_TARGET);
+-        list.list.ClearRenderTargetView(rtv, color, rects);
++    unsafe { list.list.ClearRenderTargetView(rtv, color, rects) };
++}
++
++/// Local (macOS): the channel widths of an unsigned integer format, none
++/// for any other.
++fn uint_channels(format: u32) -> Option<&'static [u32]> {
++    Some(match format {
++        3 => &[32; 4],          // R32G32B32A32_UINT
++        7 => &[32; 3],          // R32G32B32_UINT
++        12 => &[16; 4],         // R16G16B16A16_UINT
++        17 => &[32; 2],         // R32G32_UINT
++        25 => &[10, 10, 10, 2], // R10G10B10A2_UINT
++        30 => &[8; 4],          // R8G8B8A8_UINT
++        36 => &[16; 2],         // R16G16_UINT
++        42 => &[32],            // R32_UINT
++        50 => &[8; 2],          // R8G8_UINT
++        57 => &[16],            // R16_UINT
++        62 => &[8],             // R8_UINT
++        _ => return None,
++    })
++}
++
++/// Local (macOS): for a clear of an unsigned integer target to a colour
++/// past the format's largest value in a channel (+inf above all), the
++/// values D3D12 clears it to: each float as D3D12 converts it (NaN 0, the
++/// range's ends past it, truncated within). None for every other clear,
++/// which the host makes as the title asks. D3DMetal hands an unsigned
++/// target's clear colour to Metal as the float (at least 0), and Metal's
++/// conversion turns +inf and what lies past the range into 0 or a wrapped
++/// value: the depth of field's transparent-depth target, cleared to +inf
++/// for 0xffffffff ("no transparent surface here"), held 0, and every pixel
++/// of a blurred tile was blurred as if a surface stood at the camera.
++fn uint_clear_values(
++    texture: &windows::Win32::Graphics::Direct3D12::ID3D12Resource,
++    record: &crate::descriptor::RtvRecord,
++    color: &[f32; 4],
++) -> Option<[u32; 4]> {
++    let format = match record.desc() {
++        Some(d) => d.Format.0 as u32,
++        // SAFETY: a live resource.
++        None => unsafe { texture.GetDesc() }.Format.0 as u32,
++    };
++    let channels = uint_channels(format)?;
++    let largest = |bits: u32| (u64::MAX >> (64 - bits)) as f64;
++    if !channels.iter().zip(color).any(|(&bits, &v)| f64::from(v) > largest(bits)) {
++        return None;
+     }
++    let mut values = [0; 4];
++    for (value, (&bits, &v)) in values.iter_mut().zip(channels.iter().zip(color)) {
++        *value = if v.is_nan() { 0 } else { f64::from(v).clamp(0.0, largest(bits)) as u32 };
++    }
++    Some(values)
+ }
+ 
++/// Local (macOS): the views [`clear_uint_exactly`] clears through, a slot a
++/// clear, taken in turn: the view in a heap the host may read as it records
++/// (the clear's CPU handle) and the same view in a shader-visible heap (its
++/// GPU handle, in the heap the clear sets).
++struct ClearViews {
++    cpu: windows::Win32::Graphics::Direct3D12::ID3D12DescriptorHeap,
++    visible: windows::Win32::Graphics::Direct3D12::ID3D12DescriptorHeap,
++    step: u32,
++    next: std::sync::atomic::AtomicU32,
++}
++// SAFETY: D3D12 objects are free-threaded.
++unsafe impl Send for ClearViews {}
++// SAFETY: as above.
++unsafe impl Sync for ClearViews {}
++
++/// Slots of [`ClearViews`]: a few such clears a frame, so a slot comes
++/// round again hundreds of frames later, long after its list has run.
++const CLEAR_VIEWS: u32 = 1024;
++
++fn clear_views(
++    device: &windows::Win32::Graphics::Direct3D12::ID3D12Device,
++) -> Option<&'static ClearViews> {
++    use windows::Win32::Graphics::Direct3D12::*;
++    static VIEWS: std::sync::OnceLock<Option<ClearViews>> = std::sync::OnceLock::new();
++    VIEWS
++        .get_or_init(|| {
++            let heap = |flags| D3D12_DESCRIPTOR_HEAP_DESC {
++                Type: D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV,
++                NumDescriptors: CLEAR_VIEWS,
++                Flags: flags,
++                NodeMask: 0,
++            };
++            // SAFETY: plain heap creation and a query.
++            unsafe {
++                let cpu = device.CreateDescriptorHeap(&heap(D3D12_DESCRIPTOR_HEAP_FLAG_NONE)).ok()?;
++                let visible = device.CreateDescriptorHeap(&heap(D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE)).ok()?;
++                let step = device.GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV);
++                Some(ClearViews { cpu, visible, step, next: std::sync::atomic::AtomicU32::new(0) })
++            }
++        })
++        .as_ref()
++}
++
++/// Local (macOS): records the clear of `texture`, through `record`'s view,
++/// to `values` as an unordered access clear of ours (D3DMetal hands an
++/// unsigned clear's integers to Metal as they are), between barriers from
++/// the target's layout and back, and leaves the list's heaps for its next
++/// draw or dispatch to set again ([`crate::draw::State::after_foreign`]).
++/// False, with nothing recorded, where it cannot: a texture without
++/// unordered access, a view other than of a 2D texture or 2D array, no heap
++/// of ours.
++fn clear_uint_exactly(
++    this: This,
++    list: &crate::host::HostList,
++    host: &crate::host::Host,
++    texture: &windows::Win32::Graphics::Direct3D12::ID3D12Resource,
++    record: &crate::descriptor::RtvRecord,
++    values: &[u32; 4],
++    rects: Option<&[windows::Win32::Foundation::RECT]>,
++) -> bool {
++    use std::sync::atomic::Ordering::Relaxed;
++    use windows::Win32::Graphics::Direct3D12::*;
++    // SAFETY: a live resource.
++    let d = unsafe { texture.GetDesc() };
++    if d.Flags.0 & D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS.0 == 0
++        || d.Dimension != D3D12_RESOURCE_DIMENSION_TEXTURE2D
++        || d.SampleDesc.Count > 1
++    {
++        return false;
++    }
++    // (format, mip, first slice, slices, plane)
++    let (format, mip, first, slices, plane) = match record.desc() {
++        None => (d.Format, 0, 0, u32::from(d.DepthOrArraySize), 0),
++        Some(v) if v.ViewDimension == D3D12_RTV_DIMENSION_TEXTURE2D => {
++            // SAFETY: the union's member for that dimension.
++            let t = unsafe { v.Anonymous.Texture2D };
++            (v.Format, t.MipSlice, 0, 1, t.PlaneSlice)
++        }
++        Some(v) if v.ViewDimension == D3D12_RTV_DIMENSION_TEXTURE2DARRAY => {
++            // SAFETY: the union's member for that dimension.
++            let t = unsafe { v.Anonymous.Texture2DArray };
++            (v.Format, t.MipSlice, t.FirstArraySlice, t.ArraySize, t.PlaneSlice)
++        }
++        Some(_) => return false,
++    };
++    let Some(views) = clear_views(&host.device) else {
++        return false;
++    };
++    let uav = if d.DepthOrArraySize == 1 {
++        D3D12_UNORDERED_ACCESS_VIEW_DESC {
++            Format: format,
++            ViewDimension: D3D12_UAV_DIMENSION_TEXTURE2D,
++            Anonymous: D3D12_UNORDERED_ACCESS_VIEW_DESC_0 {
++                Texture2D: D3D12_TEX2D_UAV { MipSlice: mip, PlaneSlice: plane },
++            },
++        }
++    } else {
++        D3D12_UNORDERED_ACCESS_VIEW_DESC {
++            Format: format,
++            ViewDimension: D3D12_UAV_DIMENSION_TEXTURE2DARRAY,
++            Anonymous: D3D12_UNORDERED_ACCESS_VIEW_DESC_0 {
++                Texture2DArray: D3D12_TEX2D_ARRAY_UAV {
++                    MipSlice: mip,
++                    FirstArraySlice: first,
++                    ArraySize: slices,
++                    PlaneSlice: plane,
++                },
++            },
++        }
++    };
++    static TOLD: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++    if !TOLD.swap(true, Relaxed) {
++        tracing::info!(
++            format = format.0,
++            ?values,
++            "clears: an unsigned integer target cleared past its largest value is cleared through an unordered access view, to the value D3D12 gives (local, macOS)"
++        );
++    }
++    let at = views.next.fetch_add(1, Relaxed) % CLEAR_VIEWS * views.step;
++    let [there, back] = crate::barriers::target_cleared_as_unordered(texture, [mip, 1, first, slices, plane, 1]);
++    // SAFETY: slots of our heaps, which live as long as the process; a live
++    // texture that allows unordered access; an open list.
++    unsafe {
++        let mut cpu = views.cpu.GetCPUDescriptorHandleForHeapStart();
++        cpu.ptr += at as usize;
++        let mut shown = views.visible.GetCPUDescriptorHandleForHeapStart();
++        shown.ptr += at as usize;
++        let mut gpu = views.visible.GetGPUDescriptorHandleForHeapStart();
++        gpu.ptr += u64::from(at);
++        host.device.CreateUnorderedAccessView(texture, None::<&ID3D12Resource>, Some(&uav), cpu);
++        host.device.CreateUnorderedAccessView(texture, None::<&ID3D12Resource>, Some(&uav), shown);
++        crate::barriers::record_textures(&list.list, &[there]);
++        list.list.SetDescriptorHeaps(&[Some(views.visible.clone())]);
++        list.list.ClearUnorderedAccessViewUint(gpu, cpu, texture, values, rects.unwrap_or(&[]));
++        crate::barriers::record_textures(&list.list, &[back]);
++    }
++    with_state(this, |list, state| state.after_foreign(list));
++    true
++}
++
+ /// `ClearDepthStencilView(handle, flags, depth, stencil, count, rects)`;
+ /// flags: 1 depth, 2 stencil.
+ extern "system" fn clear_dsv(

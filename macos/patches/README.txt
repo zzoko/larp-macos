@@ -33,6 +33,8 @@ PATCH INDEX (one line each; the notes further down and the top of each file say 
         while no pad is open (turned on, or back after a pause)
   0023  mouse clicks held during the pipelines' warm-up, as the pad    (always on)
         (the menu waits, not a black loading screen; hover still selects)
+  0024  depth of field follows depth, no tile-shaped patches:          (always on)
+        (unsigned targets cleared to +inf hold D3D12's value, not 0)
 
   Not patches, set in run.sh: D3DM_MTL4=0 (Metal 3; Metal 4 measured slower), D3DM_ENABLE_METALFX=1 (DLSS
   upscaling on MetalFX), LARP_ALIAS_SHARE=1, WINEMSYNC=1, ROSETTA_ADVERTISE_AVX=1. Shader-translation switches
@@ -164,6 +166,16 @@ that hold, from the window's messages, so a click went through: the world starte
 screen until the last pipeline was made (6 min 40 s, with 18,944 still queued, in one run). Now a click does
 nothing until the progress bar at the top is gone, and the cursor still highlights what it points at. Tested in
 play: clicks during the warm-up did nothing.
+
+0024 clears unsigned integer render targets to the value D3D12 gives. D3D12 saturates a clear colour into an
+unsigned format, so +inf clears to the largest value; D3DMetal hands the colour to Metal as a float, and Metal
+(x86 code under Rosetta) turns +inf into 0. The depth of field clears its half-resolution transparent-depth target
+to +inf every frame, meaning "no transparent surface here"; it held 0, the blur radius was taken as if a surface
+stood at the camera in every pixel, and every tile the blur ran on was blurred whole: square patches whatever the
+depth, straight cuts along a row of tiles, sharp characters with blurred lower halves, bright points smeared into
+blocks. Such clears now go through an unordered access clear of larp's, whose integers reach Metal unchanged;
+every other clear is as before. Found with the pass recorder (the target held 0 in every texel of 93 recorded
+frames); tested in play.
 
 UPDATING LARP (maintainers; not for players, the README tells them to leave larp/ alone)
 
