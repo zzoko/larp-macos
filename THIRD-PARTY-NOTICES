@@ -1,0 +1,2309 @@
+larp-macos: third-party notices
+
+larp-macos includes software made by others. Each part keeps its own license, given or linked below.
+larp-macos's own license (LICENSE) does not limit any right these licenses give you.
+
+  1. Parts shipped as separate files
+  2. Parts built into the programs
+  3. License texts
+
+
+============================================================================================================
+1. Parts shipped as separate files
+============================================================================================================
+
+NVIDIA DLSS 310.9.16 (engine/bin/dlss/)
+  Copyright 2018-2024 NVIDIA Corporation. Used under the NVIDIA RTX SDKs License:
+  https://github.com/NVIDIA/DLSS/blob/main/LICENSE.txt
+
+AMD FidelityFX SDK 2.4.0 (engine/bin/fsr/: loader 2.3.0, upscaler 4.1.2, frame generation 4.0.2)
+  Copyright (C) 2026 Advanced Micro Devices, Inc. Used under AMD's FidelityFX SDK license, in section 3.1.
+
+SDL 3.4.20 (engine/bin/SDL3.dll)
+  Copyright (C) 1997-2026 Sam Lantinga. zlib License:
+  https://github.com/libsdl-org/SDL/blob/main/LICENSE.txt
+
+Microsoft DirectX 12 Agility SDK 1.620.2 (engine/bin/D3D12/)
+Microsoft Visual C++ runtime 14.50 (engine/bin/msvcp140.dll, vcruntime140.dll, vcruntime140_1.dll)
+Microsoft Direct3D HLSL Compiler 10.0.22621 (engine/macos/preload/d3dcompiler_47.dll)
+  (c) Microsoft Corporation. All rights reserved. Redistributed unmodified under Microsoft's terms for each.
+
+GCC 16.2.0 runtime libraries (engine/macos/libstdc++-6.dll, libgcc_s_seh-1.dll)
+  Copyright (C) Free Software Foundation, Inc. GNU General Public License, version 3, with the GCC Runtime
+  Library Exception, version 3.1, in sections 3.8 and 3.9. Source: https://gcc.gnu.org
+
+mingw-w64 14.0.0 winpthreads (engine/macos/libwinpthread-1.dll)
+  Copyright (C) MinGW-W64 Project Members 2010-2023. License in section 3.5. Source: https://www.mingw-w64.org
+
+
+============================================================================================================
+2. Parts built into the programs (larp-mac.exe, maskfix.dll, maskfix-run.exe)
+============================================================================================================
+
+The Rust standard library (Rust 1.98.1): MIT License or Apache License 2.0; MIT text in section 3.6.
+Rust libraries (crates): each listed with its license in section 3.7.
+D3D12 Memory Allocator: Copyright (c) 2019-2026 Advanced Micro Devices, Inc. MIT License, in section 3.2.
+NVIDIA Image Scaling: Copyright (c) 2022 NVIDIA Corporation & affiliates. MIT License, in section 3.3.
+The GCC runtime and the mingw-w64 runtime, linked in statically: licenses in sections 3.4, 3.5, 3.8 and 3.9.
+
+
+============================================================================================================
+3. License texts
+============================================================================================================
+
+
+------------------------------------------------------------------------------------------------------------
+3.1 AMD FidelityFX SDK license
+------------------------------------------------------------------------------------------------------------
+
+The following license applies to all files except as noted below.
+
+Copyright (C) Advanced Micro Devices, Inc.
+
+REDISTRIBUTION: Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to install, reproduce, copy and distribute copies of the Software, in binary form only, and to permit persons to whom the Software is provided to do the same, provided that the following conditions are met:
+
+No reverse engineering, decompilation, or disassembly of this Software is permitted.
+
+Redistributions must reproduce the above copyright notice, this permission notice, and the following disclaimers and notices in the Software documentation and/or other materials provided with the Software.
+
+DISCLAIMER: THE USE OF THE SOFTWARE IS AT YOUR SOLE RISK.  THE SOFTWARE IS PROVIDED “AS IS” AND WITHOUT WARRANTY OF ANY KIND AND COPYRIGHT HOLDER AND ITS LICENSORS EXPRESSLY DISCLAIM ALL WARRANTIES, EXPRESS AND IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. COPYRIGHT HOLDER AND ITS LICENSORS DO NOT WARRANT THAT THE SOFTWARE WILL MEET YOUR REQUIREMENTS, OR THAT THE OPERATION OF THE SOFTWARE WILL BE UNINTERRUPTED OR ERROR-FREE.  THE ENTIRE RISK ASSOCIATED WITH THE USE OF THE SOFTWARE IS ASSUMED BY YOU.  FURTHERMORE, COPYRIGHT HOLDER AND ITS LICENSORS DO NOT WARRANT OR MAKE ANY REPRESENTATIONS REGARDING THE USE OR THE RESULTS OF THE USE OF THE SOFTWARE IN TERMS OF ITS CORRECTNESS, ACCURACY, RELIABILITY, CURRENTNESS, OR OTHERWISE.
+
+DISCLAIMER: UNDER NO CIRCUMSTANCES INCLUDING NEGLIGENCE, SHALL COPYRIGHT HOLDER AND ITS LICENSORS OR ITS DIRECTORS, OFFICERS, EMPLOYEES OR AGENTS (“AUTHORIZED REPRESENTATIVES”) BE LIABLE FOR ANY INCIDENTAL, INDIRECT, SPECIAL OR CONSEQUENTIAL DAMAGES (INCLUDING DAMAGES FOR LOSS OF BUSINESS PROFITS, BUSINESS INTERRUPTION, LOSS OF BUSINESS INFORMATION, AND THE LIKE) ARISING OUT OF THE USE, MISUSE OR INABILITY TO USE THE SOFTWARE, BREACH OR DEFAULT, INCLUDING THOSE ARISING FROM INFRINGEMENT OR ALLEGED INFRINGEMENT OF ANY PATENT, TRADEMARK, COPYRIGHT OR OTHER INTELLECTUAL PROPERTY RIGHT EVEN IF COPYRIGHT HOLDER AND ITS AUTHORIZED REPRESENTATIVES HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.  IN NO EVENT SHALL COPYRIGHT HOLDER OR ITS AUTHORIZED REPRESENTATIVES TOTAL LIABILITY FOR ALL DAMAGES, LOSSES, AND CAUSES OF ACTION (WHETHER IN CONTRACT, TORT (INCLUDING NEGLIGENCE) OR OTHERWISE) EXCEED THE AMOUNT OF US$10.
+
+These source files
+
+- `3rdpartynotice.md`
+- `ClearMediaCache.bat`
+- `docs\getting-started\building-samples.md`
+- `docs\getting-started\index.md`
+- `docs\getting-started\media\component-dependencies-dark.png`
+- `docs\getting-started\media\component-dependencies.png`
+- `docs\getting-started\media\config_init.jpg`
+- `docs\getting-started\media\lighting-ui.jpg`
+- `docs\getting-started\media\limiter-ui.jpg`
+- `docs\getting-started\media\magnifier-ui.jpg`
+- `docs\getting-started\media\particle-ui.jpg`
+- `docs\getting-started\media\postprocessing-ui.jpg`
+- `docs\getting-started\media\shadowraster-ui.jpg`
+- `docs\getting-started\media\skydome-ui.jpg`
+- `docs\getting-started\media\taa-ui.jpg`
+- `docs\getting-started\running-samples.md`
+- `docs\getting-started\sdk-structure.md`
+- `docs\license.md`
+- `docs\media\AMD_FidelityFX_Lockup_Black.png`
+- `docs\media\AMD_FidelityFX_SDK_Colored.jpg`
+- `docs\media\fidelityfxsdk-logo-rescaled.png`
+- `docs\samples\denoiser.md`
+- `docs\samples\index.md`
+- `docs\samples\media\blur\blur.jpg`
+- `docs\samples\media\blur\blur.png`
+- `docs\samples\media\brixelizergi\sample.png`
+- `docs\samples\media\contrast-adaptive-sharpening\cas-sample.png`
+- `docs\samples\media\denoiser\fsr-ray-regeneration-sample.png`
+- `docs\samples\media\hybrid-reflections\hybrid-reflections.jpg`
+- `docs\samples\media\hybrid-reflections\hybrid-reflections.png`
+- `docs\samples\media\hybrid-shadows\hybrid-shadows-sample.jpg`
+- `docs\samples\media\hybrid-shadows\hybrid-shadows-sample.png`
+- `docs\samples\media\lens\lens-sample_resized.jpg`
+- `docs\samples\media\lens\lens-sample.jpg`
+- `docs\samples\media\luma-preserving-mapper\LPM.jpg`
+- `docs\samples\media\luma-preserving-mapper\LPM.png`
+- `docs\samples\media\luma-preserving-mapper\NoLPM.jpg`
+- `docs\samples\media\luma-preserving-mapper\NoLPM.png`
+- `docs\samples\media\parallel-sort\parallel-sort_resized.jpg`
+- `docs\samples\media\parallel-sort\parallel-sort.jpg`
+- `docs\samples\media\radiance-caching\nrc-preview-sample.png`
+- `docs\samples\media\single-pass-downsampler\spd-sample.jpg`
+- `docs\samples\media\stochastic-screen-space-reflections\sssr-sample_resized.jpg`
+- `docs\samples\media\stochastic-screen-space-reflections\sssr-sample.jpg`
+- `docs\samples\media\super-resolution\frame-interpolation-debug-overlay.svg`
+- `docs\samples\media\super-resolution\fsr3-sample_resized.jpg`
+- `docs\samples\media\super-resolution\fsr3-sample.jpg`
+- `docs\samples\media\super-resolution\upscaler-debug-overlay.svg`
+- `docs\samples\media\variable-shading\variable-shading.jpg`
+- `docs\samples\media\variable-shading\variable-shading.png`
+- `docs\samples\radiance-cache.md`
+- `docs\samples\super-resolution.md`
+- `docs\sdk.css`
+- `docs\tools\index.md`
+- `docs\tools\media-delivery.md`
+- `Kits\Cauldron2\dx12\Cauldron_vs2022.vcxproj`
+- `Kits\Cauldron2\dx12\Cauldron_vs2022.vcxproj.filters`
+- `Kits\Cauldron2\dx12\vcpkg.json`
+- `Kits\Cauldron2\framework\config\cauldronconfig.json`
+- `Kits\Cauldron2\framework\core\backend_interface.h`
+- `Kits\Cauldron2\framework\core\component.cpp`
+- `Kits\Cauldron2\framework\core\component.h`
+- `Kits\Cauldron2\framework\core\components\animationcomponent.cpp`
+- `Kits\Cauldron2\framework\core\components\animationcomponent.h`
+- `Kits\Cauldron2\framework\core\components\cameracomponent.cpp`
+- `Kits\Cauldron2\framework\core\components\cameracomponent.h`
+- `Kits\Cauldron2\framework\core\components\lightcomponent.cpp`
+- `Kits\Cauldron2\framework\core\components\lightcomponent.h`
+- `Kits\Cauldron2\framework\core\components\meshcomponent.cpp`
+- `Kits\Cauldron2\framework\core\components\meshcomponent.h`
+- `Kits\Cauldron2\framework\core\components\particlespawnercomponent.cpp`
+- `Kits\Cauldron2\framework\core\components\particlespawnercomponent.h`
+- `Kits\Cauldron2\framework\core\contentloader.h`
+- `Kits\Cauldron2\framework\core\contentmanager.cpp`
+- `Kits\Cauldron2\framework\core\contentmanager.h`
+- `Kits\Cauldron2\framework\core\entity.cpp`
+- `Kits\Cauldron2\framework\core\entity.h`
+- `Kits\Cauldron2\framework\core\framework.cpp`
+- `Kits\Cauldron2\framework\core\framework.h`
+- `Kits\Cauldron2\framework\core\inputmanager.cpp`
+- `Kits\Cauldron2\framework\core\inputmanager.h`
+- `Kits\Cauldron2\framework\core\loaders\gltfloader.cpp`
+- `Kits\Cauldron2\framework\core\loaders\gltfloader.h`
+- `Kits\Cauldron2\framework\core\loaders\particleloader.cpp`
+- `Kits\Cauldron2\framework\core\loaders\particleloader.h`
+- `Kits\Cauldron2\framework\core\loaders\textureloader.cpp`
+- `Kits\Cauldron2\framework\core\loaders\textureloader.h`
+- `Kits\Cauldron2\framework\core\scene.cpp`
+- `Kits\Cauldron2\framework\core\scene.h`
+- `Kits\Cauldron2\framework\core\taskmanager.cpp`
+- `Kits\Cauldron2\framework\core\taskmanager.h`
+- `Kits\Cauldron2\framework\core\uibackend.cpp`
+- `Kits\Cauldron2\framework\core\uibackend.h`
+- `Kits\Cauldron2\framework\core\uimanager.cpp`
+- `Kits\Cauldron2\framework\core\uimanager.h`
+- `Kits\Cauldron2\framework\core\win\framework_win.cpp`
+- `Kits\Cauldron2\framework\core\win\framework_win.h`
+- `Kits\Cauldron2\framework\core\win\inputmanager_win.cpp`
+- `Kits\Cauldron2\framework\core\win\inputmanager_win.h`
+- `Kits\Cauldron2\framework\core\win\uibackend_win.cpp`
+- `Kits\Cauldron2\framework\core\win\uibackend_win.h`
+- `Kits\Cauldron2\framework\misc\assert.h`
+- `Kits\Cauldron2\framework\misc\corecounts.cpp`
+- `Kits\Cauldron2\framework\misc\corecounts.h`
+- `Kits\Cauldron2\framework\misc\fileio.cpp`
+- `Kits\Cauldron2\framework\misc\fileio.h`
+- `Kits\Cauldron2\framework\misc\helpers.h`
+- `Kits\Cauldron2\framework\misc\log.cpp`
+- `Kits\Cauldron2\framework\misc\log.h`
+- `Kits\Cauldron2\framework\misc\math.cpp`
+- `Kits\Cauldron2\framework\misc\math.h`
+- `Kits\Cauldron2\framework\misc\sync.h`
+- `Kits\Cauldron2\framework\misc\threadsafe_queue.h`
+- `Kits\Cauldron2\framework\misc\threadsafe_ringbuffer.h`
+- `Kits\Cauldron2\framework\render\animation.cpp`
+- `Kits\Cauldron2\framework\render\animation.h`
+- `Kits\Cauldron2\framework\render\backend_shader_reloader\backend_shader_reloader_common.cpp`
+- `Kits\Cauldron2\framework\render\backend_shader_reloader\backend_shader_reloader_common.h`
+- `Kits\Cauldron2\framework\render\backend_shader_reloader\backend_shader_reloader.cpp`
+- `Kits\Cauldron2\framework\render\backend_shader_reloader\backend_shader_reloader.h`
+- `Kits\Cauldron2\framework\render\backend_shader_reloader\CMakeLists.txt`
+- `Kits\Cauldron2\framework\render\backend_shader_reloader\command_execution.cpp`
+- `Kits\Cauldron2\framework\render\backend_shader_reloader\command_execution.h`
+- `Kits\Cauldron2\framework\render\backend_shader_reloader\native_backend_shader_reloader.cpp`
+- `Kits\Cauldron2\framework\render\backend_shader_reloader\native_backend_shader_reloader.h`
+- `Kits\Cauldron2\framework\render\buffer.cpp`
+- `Kits\Cauldron2\framework\render\buffer.h`
+- `Kits\Cauldron2\framework\render\color_conversion.cpp`
+- `Kits\Cauldron2\framework\render\color_conversion.h`
+- `Kits\Cauldron2\framework\render\commandlist.cpp`
+- `Kits\Cauldron2\framework\render\commandlist.h`
+- `Kits\Cauldron2\framework\render\copyresource.cpp`
+- `Kits\Cauldron2\framework\render\copyresource.h`
+- `Kits\Cauldron2\framework\render\device.cpp`
+- `Kits\Cauldron2\framework\render\device.h`
+- `Kits\Cauldron2\framework\render\dx12\buffer_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\buffer_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\commandlist_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\commandlist_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\copyresource_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\copyresource_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\defines_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\device_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\device_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\dynamicbufferpool_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\dynamicbufferpool_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\gpuresource_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\gpuresource_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\indirectworkload_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\indirectworkload_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\parameterset_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\parameterset_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\pipelinedesc_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\pipelinedesc_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\pipelineobject_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\pipelineobject_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\profiler_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\profiler_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\resourceview_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\resourceview_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\resourceviewallocator_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\resourceviewallocator_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\rootsignature_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\rootsignature_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\rootsignaturedesc_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\rootsignaturedesc_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\rtresources_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\rtresources_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\sampler_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\sampler_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\swapchain_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\swapchain_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\texture_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\texture_dx12.h`
+- `Kits\Cauldron2\framework\render\dx12\uploadheap_dx12.cpp`
+- `Kits\Cauldron2\framework\render\dx12\uploadheap_dx12.h`
+- `Kits\Cauldron2\framework\render\dynamicbufferpool.cpp`
+- `Kits\Cauldron2\framework\render\dynamicbufferpool.h`
+- `Kits\Cauldron2\framework\render\dynamicresourcepool.cpp`
+- `Kits\Cauldron2\framework\render\dynamicresourcepool.h`
+- `Kits\Cauldron2\framework\render\gpuresource.cpp`
+- `Kits\Cauldron2\framework\render\gpuresource.h`
+- `Kits\Cauldron2\framework\render\indirectworkload.h`
+- `Kits\Cauldron2\framework\render\material.cpp`
+- `Kits\Cauldron2\framework\render\material.h`
+- `Kits\Cauldron2\framework\render\mesh.cpp`
+- `Kits\Cauldron2\framework\render\mesh.h`
+- `Kits\Cauldron2\framework\render\parameterset.cpp`
+- `Kits\Cauldron2\framework\render\parameterset.h`
+- `Kits\Cauldron2\framework\render\particle.cpp`
+- `Kits\Cauldron2\framework\render\particle.h`
+- `Kits\Cauldron2\framework\render\pipelinedesc.cpp`
+- `Kits\Cauldron2\framework\render\pipelinedesc.h`
+- `Kits\Cauldron2\framework\render\pipelineobject.h`
+- `Kits\Cauldron2\framework\render\profiler.cpp`
+- `Kits\Cauldron2\framework\render\profiler.h`
+- `Kits\Cauldron2\framework\render\rasterview.cpp`
+- `Kits\Cauldron2\framework\render\rasterview.h`
+- `Kits\Cauldron2\framework\render\renderdefines.h`
+- `Kits\Cauldron2\framework\render\rendermodule.cpp`
+- `Kits\Cauldron2\framework\render\rendermodule.h`
+- `Kits\Cauldron2\framework\render\rendermodules\fpslimiter\fpslimiterrendermodule.cpp`
+- `Kits\Cauldron2\framework\render\rendermodules\fpslimiter\fpslimiterrendermodule.h`
+- `Kits\Cauldron2\framework\render\rendermodules\raytracing\raytracingrendermodule.cpp`
+- `Kits\Cauldron2\framework\render\rendermodules\raytracing\raytracingrendermodule.h`
+- `Kits\Cauldron2\framework\render\rendermodules\rsr\runtimeshaderrecompilerrendermodule.cpp`
+- `Kits\Cauldron2\framework\render\rendermodules\rsr\runtimeshaderrecompilerrendermodule.h`
+- `Kits\Cauldron2\framework\render\rendermodules\skinning\skinningrendermodule.cpp`
+- `Kits\Cauldron2\framework\render\rendermodules\skinning\skinningrendermodule.h`
+- `Kits\Cauldron2\framework\render\rendermodules\swapchain\swapchainrendermodule.cpp`
+- `Kits\Cauldron2\framework\render\rendermodules\swapchain\swapchainrendermodule.h`
+- `Kits\Cauldron2\framework\render\rendermodules\tonemapping\tonemappingrendermodule.cpp`
+- `Kits\Cauldron2\framework\render\rendermodules\tonemapping\tonemappingrendermodule.h`
+- `Kits\Cauldron2\framework\render\rendermodules\ui\uirendermodule.cpp`
+- `Kits\Cauldron2\framework\render\rendermodules\ui\uirendermodule.h`
+- `Kits\Cauldron2\framework\render\resourceresizedlistener.cpp`
+- `Kits\Cauldron2\framework\render\resourceresizedlistener.h`
+- `Kits\Cauldron2\framework\render\resourceview.cpp`
+- `Kits\Cauldron2\framework\render\resourceview.h`
+- `Kits\Cauldron2\framework\render\resourceviewallocator.cpp`
+- `Kits\Cauldron2\framework\render\resourceviewallocator.h`
+- `Kits\Cauldron2\framework\render\rootsignature.h`
+- `Kits\Cauldron2\framework\render\rootsignaturedesc.cpp`
+- `Kits\Cauldron2\framework\render\rootsignaturedesc.h`
+- `Kits\Cauldron2\framework\render\rtresources.h`
+- `Kits\Cauldron2\framework\render\sampler.h`
+- `Kits\Cauldron2\framework\render\shaderbuilder.h`
+- `Kits\Cauldron2\framework\render\shaderbuilderhelper.cpp`
+- `Kits\Cauldron2\framework\render\shaderbuilderhelper.h`
+- `Kits\Cauldron2\framework\render\shadowmapresourcepool.cpp`
+- `Kits\Cauldron2\framework\render\shadowmapresourcepool.h`
+- `Kits\Cauldron2\framework\render\swapchain.cpp`
+- `Kits\Cauldron2\framework\render\swapchain.h`
+- `Kits\Cauldron2\framework\render\texture.cpp`
+- `Kits\Cauldron2\framework\render\texture.h`
+- `Kits\Cauldron2\framework\render\uploadheap.cpp`
+- `Kits\Cauldron2\framework\render\uploadheap.h`
+- `Kits\Cauldron2\framework\render\vk\buffer_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\buffer_vk.h`
+- `Kits\Cauldron2\framework\render\vk\commandlist_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\commandlist_vk.h`
+- `Kits\Cauldron2\framework\render\vk\copyresource_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\copyresource_vk.h`
+- `Kits\Cauldron2\framework\render\vk\device_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\device_vk.h`
+- `Kits\Cauldron2\framework\render\vk\dynamicbufferpool_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\dynamicbufferpool_vk.h`
+- `Kits\Cauldron2\framework\render\vk\gpuresource_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\gpuresource_vk.h`
+- `Kits\Cauldron2\framework\render\vk\helpers.cpp`
+- `Kits\Cauldron2\framework\render\vk\helpers.h`
+- `Kits\Cauldron2\framework\render\vk\indirectworkload_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\indirectworkload_vk.h`
+- `Kits\Cauldron2\framework\render\vk\parameterset_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\parameterset_vk.h`
+- `Kits\Cauldron2\framework\render\vk\pipelinedesc_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\pipelinedesc_vk.h`
+- `Kits\Cauldron2\framework\render\vk\pipelineobject_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\pipelineobject_vk.h`
+- `Kits\Cauldron2\framework\render\vk\profiler_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\profiler_vk.h`
+- `Kits\Cauldron2\framework\render\vk\resourceview_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\resourceview_vk.h`
+- `Kits\Cauldron2\framework\render\vk\resourceviewallocator_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\resourceviewallocator_vk.h`
+- `Kits\Cauldron2\framework\render\vk\rootsignature_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\rootsignature_vk.h`
+- `Kits\Cauldron2\framework\render\vk\rootsignaturedesc_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\rootsignaturedesc_vk.h`
+- `Kits\Cauldron2\framework\render\vk\rtresources_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\rtresources_vk.h`
+- `Kits\Cauldron2\framework\render\vk\sampler_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\sampler_vk.h`
+- `Kits\Cauldron2\framework\render\vk\swapchain_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\swapchain_vk.h`
+- `Kits\Cauldron2\framework\render\vk\texture_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\texture_vk.h`
+- `Kits\Cauldron2\framework\render\vk\uploadheap_vk.cpp`
+- `Kits\Cauldron2\framework\render\vk\uploadheap_vk.h`
+- `Kits\Cauldron2\framework\render\win\shaderbuilder_win.cpp`
+- `Kits\Cauldron2\framework\shaders\autoexposure.hlsl`
+- `Kits\Cauldron2\framework\shaders\builddistortionfield.hlsl`
+- `Kits\Cauldron2\framework\shaders\commonintersect.hlsl`
+- `Kits\Cauldron2\framework\shaders\computeskinning.hlsl`
+- `Kits\Cauldron2\framework\shaders\copytexture.hlsl`
+- `Kits\Cauldron2\framework\shaders\fidelityfx\ffx_common_types.h`
+- `Kits\Cauldron2\framework\shaders\fidelityfx\ffx_core_cpu.h`
+- `Kits\Cauldron2\framework\shaders\fidelityfx\ffx_core_gpu_common_half.h`
+- `Kits\Cauldron2\framework\shaders\fidelityfx\ffx_core_gpu_common.h`
+- `Kits\Cauldron2\framework\shaders\fidelityfx\ffx_core_hlsl.h`
+- `Kits\Cauldron2\framework\shaders\fidelityfx\ffx_core_portability.h`
+- `Kits\Cauldron2\framework\shaders\fidelityfx\ffx_core.h`
+- `Kits\Cauldron2\framework\shaders\fidelityfx\parallelsort\ffx_parallelsort_common.h`
+- `Kits\Cauldron2\framework\shaders\fidelityfx\parallelsort\ffx_parallelsort.h`
+- `Kits\Cauldron2\framework\shaders\fidelityfx\spd\ffx_spd.h`
+- `Kits\Cauldron2\framework\shaders\fpslimiter.hlsl`
+- `Kits\Cauldron2\framework\shaders\fullscreen.hlsl`
+- `Kits\Cauldron2\framework\shaders\hudlessblit.hlsl`
+- `Kits\Cauldron2\framework\shaders\lensdistortion.h`
+- `Kits\Cauldron2\framework\shaders\lightfunctionscommon.hlsl`
+- `Kits\Cauldron2\framework\shaders\lightingcommon.h`
+- `Kits\Cauldron2\framework\shaders\particlecommon.h`
+- `Kits\Cauldron2\framework\shaders\rasterlightfunctions.hlsl`
+- `Kits\Cauldron2\framework\shaders\raytracingcommon.hlsl`
+- `Kits\Cauldron2\framework\shaders\raytracinglightfunctions.hlsl`
+- `Kits\Cauldron2\framework\shaders\shadercommon.h`
+- `Kits\Cauldron2\framework\shaders\shadowFiltering.h`
+- `Kits\Cauldron2\framework\shaders\surfacerendercommon.h`
+- `Kits\Cauldron2\framework\shaders\tonemappercommon.h`
+- `Kits\Cauldron2\framework\shaders\tonemappers.hlsl`
+- `Kits\Cauldron2\framework\shaders\tonemapping.hlsl`
+- `Kits\Cauldron2\framework\shaders\transferFunction.h`
+- `Kits\Cauldron2\framework\shaders\transformVS.hlsl`
+- `Kits\Cauldron2\framework\shaders\ui.hlsl`
+- `Kits\Cauldron2\framework\shaders\uicommon.h`
+- `Kits\Cauldron2\framework\shaders\upscaler.h`
+- `Kits\Cauldron2\rendermodules\animatedtextures\animatedtexturesrendermodule.cpp`
+- `Kits\Cauldron2\rendermodules\animatedtextures\animatedtexturesrendermodule.h`
+- `Kits\Cauldron2\rendermodules\animatedtextures\shaders\AnimatedTexture.hlsl`
+- `Kits\Cauldron2\rendermodules\gbuffer\config\gbufferrendermodule.json`
+- `Kits\Cauldron2\rendermodules\gbuffer\gbufferrendermodule.cpp`
+- `Kits\Cauldron2\rendermodules\gbuffer\gbufferrendermodule.h`
+- `Kits\Cauldron2\rendermodules\gbuffer\shaders\gbufferps.hlsl`
+- `Kits\Cauldron2\rendermodules\gpuparticle\ffx_assert.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\ffx_error.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\ffx_interface.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\ffx_parallelsort_private.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\ffx_parallelsort.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\ffx_types.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\ffx_util.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\gpuparticlerendermodule.cpp`
+- `Kits\Cauldron2\rendermodules\gpuparticle\gpuparticlerendermodule.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\parallelsort.cpp`
+- `Kits\Cauldron2\rendermodules\gpuparticle\parallelsort.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\parallelsort\ffx_parallelsort_callbacks_glsl.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\parallelsort\ffx_parallelsort_callbacks_hlsl.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\parallelsort\ffx_parallelsort_common.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\parallelsort\ffx_parallelsort_reduce.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\parallelsort\ffx_parallelsort_resources.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\parallelsort\ffx_parallelsort_scan_add.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\parallelsort\ffx_parallelsort_scan.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\parallelsort\ffx_parallelsort_scatter.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\parallelsort\ffx_parallelsort_setup_indirect_args.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\parallelsort\ffx_parallelsort_sum.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\parallelsort\ffx_parallelsort.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\shaders\parallelsort_common_ffx.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\shaders\parallelsort_reduce_pass.hlsl`
+- `Kits\Cauldron2\rendermodules\gpuparticle\shaders\parallelsort_scan_add_pass.hlsl`
+- `Kits\Cauldron2\rendermodules\gpuparticle\shaders\parallelsort_scan_pass.hlsl`
+- `Kits\Cauldron2\rendermodules\gpuparticle\shaders\parallelsort_scatter_pass.hlsl`
+- `Kits\Cauldron2\rendermodules\gpuparticle\shaders\parallelsort_setup_indirect_args.hlsl`
+- `Kits\Cauldron2\rendermodules\gpuparticle\shaders\parallelsort_sum_pass.hlsl`
+- `Kits\Cauldron2\rendermodules\gpuparticle\shaders\particleemit.hlsl`
+- `Kits\Cauldron2\rendermodules\gpuparticle\shaders\particlesimulation.hlsl`
+- `Kits\Cauldron2\rendermodules\gpuparticle\shaders\particlesimulationcommon.h`
+- `Kits\Cauldron2\rendermodules\gpuparticle\shaders\simulationbindings.h`
+- `Kits\Cauldron2\rendermodules\lighting\lightingrendermodule.cpp`
+- `Kits\Cauldron2\rendermodules\lighting\lightingrendermodule.h`
+- `Kits\Cauldron2\rendermodules\lighting\shaders\lighting.hlsl`
+- `Kits\Cauldron2\rendermodules\rastershadow\config\rastershadowrendermodule.json`
+- `Kits\Cauldron2\rendermodules\rastershadow\rastershadowrendermodule.cpp`
+- `Kits\Cauldron2\rendermodules\rastershadow\rastershadowrendermodule.h`
+- `Kits\Cauldron2\rendermodules\rastershadow\shaders\rastershadowps.hlsl`
+- `Kits\Cauldron2\rendermodules\rendermoduleregistry.cpp`
+- `Kits\Cauldron2\rendermodules\rendermoduleregistry.h`
+- `Kits\Cauldron2\rendermodules\skydome\config\skydomerendermodule.json`
+- `Kits\Cauldron2\rendermodules\skydome\shaders\skydome.hlsl`
+- `Kits\Cauldron2\rendermodules\skydome\shaders\skydomecommon.h`
+- `Kits\Cauldron2\rendermodules\skydome\shaders\skydomeproc.hlsl`
+- `Kits\Cauldron2\rendermodules\skydome\skydomerendermodule.cpp`
+- `Kits\Cauldron2\rendermodules\skydome\skydomerendermodule.h`
+- `Kits\Cauldron2\rendermodules\taa\config\taarendermodule.json`
+- `Kits\Cauldron2\rendermodules\taa\shaders\taa.hlsl`
+- `Kits\Cauldron2\rendermodules\taa\shaders\taacommon.h`
+- `Kits\Cauldron2\rendermodules\taa\shaders\taaPost.hlsl`
+- `Kits\Cauldron2\rendermodules\taa\taarendermodule.cpp`
+- `Kits\Cauldron2\rendermodules\taa\taarendermodule.h`
+- `Kits\Cauldron2\rendermodules\translucency\config\translucencyrendermodule.json`
+- `Kits\Cauldron2\rendermodules\translucency\shaders\particlerender.hlsl`
+- `Kits\Cauldron2\rendermodules\translucency\shaders\particlerendercommon.h`
+- `Kits\Cauldron2\rendermodules\translucency\shaders\translucencyps.hlsl`
+- `Kits\Cauldron2\rendermodules\translucency\translucencyrendermodule.cpp`
+- `Kits\Cauldron2\rendermodules\translucency\translucencyrendermodule.h`
+- `Kits\Cauldron2\vk\Cauldron_vs2022.vcxproj`
+- `Kits\Cauldron2\vk\Cauldron_vs2022.vcxproj.filters`
+- `Kits\Cauldron2\vk\vcpkg.json`
+- `Kits\FidelityFX\api\include\dx12\ffx_api_dx12.h`
+- `Kits\FidelityFX\api\include\dx12\ffx_api_dx12.hpp`
+- `Kits\FidelityFX\api\include\ffx_api_loader.h`
+- `Kits\FidelityFX\api\include\ffx_api_matrix_helpers.h`
+- `Kits\FidelityFX\api\include\ffx_api_matrix_helpers.hpp`
+- `Kits\FidelityFX\api\include\ffx_api_types.h`
+- `Kits\FidelityFX\api\include\ffx_api.h`
+- `Kits\FidelityFX\api\include\ffx_api.hpp`
+- `Kits\FidelityFX\api\include\vk\ffx_api_vk.h`
+- `Kits\FidelityFX\api\include\vk\ffx_api_vk.hpp`
+- `Kits\FidelityFX\api\internal\ffx_api_helper.h`
+- `Kits\FidelityFX\api\internal\ffx_api.cpp`
+- `Kits\FidelityFX\api\internal\ffx_assert.cpp`
+- `Kits\FidelityFX\api\internal\ffx_assert.h`
+- `Kits\FidelityFX\api\internal\ffx_backends.h`
+- `Kits\FidelityFX\api\internal\ffx_blob_compression.h`
+- `Kits\FidelityFX\api\internal\ffx_blob_decompress.h`
+- `Kits\FidelityFX\api\internal\ffx_error.h`
+- `Kits\FidelityFX\api\internal\ffx_interface.h`
+- `Kits\FidelityFX\api\internal\ffx_internal_types.h`
+- `Kits\FidelityFX\api\internal\ffx_message.cpp`
+- `Kits\FidelityFX\api\internal\ffx_message.h`
+- `Kits\FidelityFX\api\internal\ffx_object_management.cpp`
+- `Kits\FidelityFX\api\internal\ffx_object_management.h`
+- `Kits\FidelityFX\api\internal\ffx_provider.h`
+- `Kits\FidelityFX\api\internal\ffx_query_fallback.cpp`
+- `Kits\FidelityFX\api\internal\ffx_util.h`
+- `Kits\FidelityFX\api\internal\gpu\ffx_common_types.h`
+- `Kits\FidelityFX\api\internal\gpu\ffx_core_cpu.h`
+- `Kits\FidelityFX\api\internal\gpu\ffx_core_gpu_common_half.h`
+- `Kits\FidelityFX\api\internal\gpu\ffx_core_gpu_common.h`
+- `Kits\FidelityFX\api\internal\gpu\ffx_core_hlsl.h`
+- `Kits\FidelityFX\api\internal\gpu\ffx_core_portability.h`
+- `Kits\FidelityFX\api\internal\gpu\ffx_core.h`
+- `Kits\FidelityFX\backend\dx12\d3dx12.h`
+- `Kits\FidelityFX\backend\dx12\ffx_backends_dx12.cpp`
+- `Kits\FidelityFX\backend\dx12\ffx_dx12.cpp`
+- `Kits\FidelityFX\backend\dx12\ffx_dx12.h`
+- `Kits\FidelityFX\backend\vk\ffx_backends_vk.cpp`
+- `Kits\FidelityFX\backend\vk\ffx_vk.cpp`
+- `Kits\FidelityFX\backend\vk\ffx_vk.h`
+- `Kits\FidelityFX\denoisers\include\ffx_denoiser.h`
+- `Kits\FidelityFX\denoisers\include\ffx_denoiser.hpp`
+- `Kits\FidelityFX\docs\getting-started\ffx-api.md`
+- `Kits\FidelityFX\docs\getting-started\index.md`
+- `Kits\FidelityFX\docs\getting-started\media\component-dependencies-dark.png`
+- `Kits\FidelityFX\docs\getting-started\media\component-dependencies.png`
+- `Kits\FidelityFX\docs\getting-started\media\config_init.jpg`
+- `Kits\FidelityFX\docs\getting-started\media\lighting-ui.jpg`
+- `Kits\FidelityFX\docs\getting-started\media\limiter-ui.jpg`
+- `Kits\FidelityFX\docs\getting-started\media\magnifier-ui.jpg`
+- `Kits\FidelityFX\docs\getting-started\media\particle-ui.jpg`
+- `Kits\FidelityFX\docs\getting-started\media\postprocessing-ui.jpg`
+- `Kits\FidelityFX\docs\getting-started\media\shadowraster-ui.jpg`
+- `Kits\FidelityFX\docs\getting-started\media\skydome-ui.jpg`
+- `Kits\FidelityFX\docs\getting-started\media\taa-ui.jpg`
+- `Kits\FidelityFX\docs\getting-started\naming-guidelines.md`
+- `Kits\FidelityFX\docs\getting-started\sdk-structure.md`
+- `Kits\FidelityFX\docs\license.md`
+- `Kits\FidelityFX\docs\media\AMD_FSR_SDK_Lockup_RGB_Blk.png`
+- `Kits\FidelityFX\docs\media\AMD_FSR_SDK_Lockup_RGB_Wht.png`
+- `Kits\FidelityFX\docs\techniques\denoising.md`
+- `Kits\FidelityFX\docs\techniques\frame-interpolation-api.md`
+- `Kits\FidelityFX\docs\techniques\frame-interpolation-ml.md`
+- `Kits\FidelityFX\docs\techniques\frame-interpolation-swap-chain.md`
+- `Kits\FidelityFX\docs\techniques\frame-interpolation.md`
+- `Kits\FidelityFX\docs\techniques\index.md`
+- `Kits\FidelityFX\docs\techniques\media\cross.png`
+- `Kits\FidelityFX\docs\techniques\media\denoiser\fsr-ray-regeneration-brdf-lut.jpg`
+- `Kits\FidelityFX\docs\techniques\media\denoiser\fsr-ray-regeneration-debug-view.png`
+- `Kits\FidelityFX\docs\techniques\media\denoiser\fsr-ray-regeneration-denoised-sample.png`
+- `Kits\FidelityFX\docs\techniques\media\denoiser\fsr-ray-regeneration-dispatch.png`
+- `Kits\FidelityFX\docs\techniques\media\denoiser\fsr-ray-regeneration-noisy-sample.png`
+- `Kits\FidelityFX\docs\techniques\media\denoiser\fsr-ray-regeneration-sample.png`
+- `Kits\FidelityFX\docs\techniques\media\frame-interpolation-swapchain\frame-interpolation-swap-chain.svg`
+- `Kits\FidelityFX\docs\techniques\media\frame-interpolation\frame-interpolation-debug-overlay.svg`
+- `Kits\FidelityFX\docs\techniques\media\frame-pacing\fixed-high.svg`
+- `Kits\FidelityFX\docs\techniques\media\frame-pacing\fixed-low.svg`
+- `Kits\FidelityFX\docs\techniques\media\frame-pacing\pacing-overview.svg`
+- `Kits\FidelityFX\docs\techniques\media\frame-pacing\variable-inside.svg`
+- `Kits\FidelityFX\docs\techniques\media\radiance-cache\banner.jpg`
+- `Kits\FidelityFX\docs\techniques\media\radiance-cache\path-tracer-schematic-querying.png`
+- `Kits\FidelityFX\docs\techniques\media\radiance-cache\path-tracer-schematic-self-train.png`
+- `Kits\FidelityFX\docs\techniques\media\radiance-cache\path-tracer-schematic-subpaths.png`
+- `Kits\FidelityFX\docs\techniques\media\radiance-cache\pipeline-one-pass.png`
+- `Kits\FidelityFX\docs\techniques\media\radiance-cache\pipeline-two-pass.png`
+- `Kits\FidelityFX\docs\techniques\media\radiance-cache\sub-path-eqn.png`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-interpolation\01_FSR3_DataFlow.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-interpolation\02_FSR3_Flow.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-interpolation\03_FSR3_FlowAsyncQueue.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-interpolation\04_FSR3_UiCallback.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-interpolation\05_FSR3_NoFG_UiCallback.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-interpolation\06_FSR3_UiTex.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-interpolation\07_FSR3_NoFG_UiTex.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-interpolation\08_FSR3_HUDLess.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-ml\fsr4-sample.jpg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-ml\pipeline-placement.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-temporal\fsr2-sample_resized.jpg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-temporal\fsr2-sample.jpg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-temporal\fsr3-sample_resized.jpg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-temporal\fsr3-sample.jpg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-temporal\jitter-space.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-temporal\motion-vectors.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-temporal\overview.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-temporal\pipeline-placement.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-upscaler\overview.svg`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-upscaler\upscaler-debug-fsr4.png`
+- `Kits\FidelityFX\docs\techniques\media\super-resolution-upscaler\upscaler-debug-overlay.svg`
+- `Kits\FidelityFX\docs\techniques\media\tick.png`
+- `Kits\FidelityFX\docs\techniques\radiance-cache.md`
+- `Kits\FidelityFX\docs\techniques\super-resolution-ml.md`
+- `Kits\FidelityFX\docs\techniques\super-resolution-temporal.md`
+- `Kits\FidelityFX\docs\techniques\super-resolution-upscaler.md`
+- `Kits\FidelityFX\docs\whats-new\index.md`
+- `Kits\FidelityFX\docs\whats-new\version_1_0.md`
+- `Kits\FidelityFX\docs\whats-new\version_1_1_1.md`
+- `Kits\FidelityFX\docs\whats-new\version_1_1_2.md`
+- `Kits\FidelityFX\docs\whats-new\version_1_1_3.md`
+- `Kits\FidelityFX\docs\whats-new\version_1_1_4.md`
+- `Kits\FidelityFX\docs\whats-new\version_1_1.md`
+- `Kits\FidelityFX\docs\whats-new\version_2_0_0.md`
+- `Kits\FidelityFX\docs\whats-new\version_2_1_0.md`
+- `Kits\FidelityFX\docs\whats-new\version_2_2_0.md`
+- `Kits\FidelityFX\docs\whats-new\version_2_3_0.md`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\antilag2\ffx_antilag2_dx12.h`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\ffx_provider_fsr3framegenerationswapchain_dx12.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainDebugPacingPS.h`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainDebugPacingVS.h`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainDX12_DebugPacing.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainDX12_DebugPacing.h`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainDX12_Helpers.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainDX12_Helpers.h`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainDX12_UiComposition.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainDX12_UiComposition.h`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainDX12.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainDX12.h`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainUiCompositionPremulPS.h`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainUiCompositionPremulVS.h`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainUiCompositionPS.h`
+- `Kits\FidelityFX\framegeneration\fsr3\dx12\FrameInterpolationSwapchainUiCompositionVS.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\ffx_frameinterpolation.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\ffx_opticalflow.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\ffx_provider_fsr3framegeneration.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\ffx_provider_fsr3framegenerationswapchain.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation_callbacks_hlsl.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation_common.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation_compute_game_vector_field_inpainting_pyramid.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation_compute_inpainting_pyramid.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation_debug_view.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation_disocclusion_mask.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation_game_motion_vector_field.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation_inpainting.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation_optical_flow_vector_field.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation_reconstruct_dilated_velocity_and_previous_depth.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation_reconstruct_previous_depth.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation_resources.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation_setup.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\frameinterpolation\ffx_frameinterpolation.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\opticalflow\ffx_opticalflow_callbacks_hlsl.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\opticalflow\ffx_opticalflow_common.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\opticalflow\ffx_opticalflow_compute_luminance_pyramid.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\opticalflow\ffx_opticalflow_compute_optical_flow_v5.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\opticalflow\ffx_opticalflow_compute_scd_divergence.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\opticalflow\ffx_opticalflow_filter_optical_flow_v5.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\opticalflow\ffx_opticalflow_generate_scd_histogram.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\opticalflow\ffx_opticalflow_prepare_luma.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\opticalflow\ffx_opticalflow_resources.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\opticalflow\ffx_opticalflow_scale_optical_flow_advanced_v5.h`
+- `Kits\FidelityFX\framegeneration\fsr3\include\gpu\spd\ffx_spd.h`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\ffx_frameinterpolation_private.h`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\ffx_frameinterpolation_shaderblobs.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\ffx_frameinterpolation_shaderblobs.h`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\ffx_frameinterpolation.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\ffx_opticalflow_private.h`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\ffx_opticalflow_shaderblobs.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\ffx_opticalflow_shaderblobs.h`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\ffx_opticalflow.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\ffx_provider_fsr3framegeneration.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_frameinterpolation_compute_game_vector_field_inpainting_pyramid_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_frameinterpolation_compute_inpainting_pyramid_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_frameinterpolation_debug_view_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_frameinterpolation_disocclusion_mask_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_frameinterpolation_game_motion_vector_field_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_frameinterpolation_inpainting_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_frameinterpolation_optical_flow_vector_field_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_frameinterpolation_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_frameinterpolation_reconstruct_and_dilate_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_frameinterpolation_reconstruct_previous_depth_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_frameinterpolation_setup_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_opticalflow_compute_luminance_pyramid_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_opticalflow_compute_optical_flow_advanced_pass_v5.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_opticalflow_compute_scd_divergence_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_opticalflow_filter_optical_flow_pass_v5.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_opticalflow_generate_scd_histogram_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_opticalflow_prepare_luma_pass.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\ffx_opticalflow_scale_optical_flow_advanced_pass_v5.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\FrameInterpolationSwapchainDebugPacing.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\internal\shaders\FrameInterpolationSwapchainUiComposition.hlsl`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\ffx_provider_framegenerationswapchain_vk.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainDebugPacingPS.h`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainDebugPacingVS.h`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainUiCompositionPremulPS.h`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainUiCompositionPremulVS.h`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainUiCompositionPS.h`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainUiCompositionVS.h`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainVK_DebugPacing.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainVK_DebugPacing.h`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainVK_Helpers.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainVK_Helpers.h`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainVK_UiComposition.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainVK_UiComposition.h`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainVK.cpp`
+- `Kits\FidelityFX\framegeneration\fsr3\vk\FrameInterpolationSwapchainVK.h`
+- `Kits\FidelityFX\framegeneration\include\dx12\ffx_api_framegeneration_dx12.h`
+- `Kits\FidelityFX\framegeneration\include\dx12\ffx_api_framegeneration_dx12.hpp`
+- `Kits\FidelityFX\framegeneration\include\ffx_framegeneration_api_types.h`
+- `Kits\FidelityFX\framegeneration\include\ffx_framegeneration.h`
+- `Kits\FidelityFX\framegeneration\include\ffx_framegeneration.hpp`
+- `Kits\FidelityFX\framegeneration\include\vk\ffx_api_framegeneration_vk.h`
+- `Kits\FidelityFX\framegeneration\include\vk\ffx_api_framegeneration_vk.hpp`
+- `Kits\FidelityFX\framegeneration\internal\ffx_framegeneration_internal.h`
+- `Kits\FidelityFX\radiancecache\include\ffx_radiancecache.h`
+- `Kits\FidelityFX\radiancecache\include\ffx_radiancecache.hpp`
+- `Kits\FidelityFX\readme.md`
+- `Kits\FidelityFX\signedbin\amd_fidelityfx_denoiser_dx12.dll`
+- `Kits\FidelityFX\signedbin\amd_fidelityfx_framegeneration_dx12.dll`
+- `Kits\FidelityFX\signedbin\amd_fidelityfx_framegeneration_vk.dll`
+- `Kits\FidelityFX\signedbin\amd_fidelityfx_loader_dx12.dll`
+- `Kits\FidelityFX\signedbin\amd_fidelityfx_loader_dx12.lib`
+- `Kits\FidelityFX\signedbin\amd_fidelityfx_loader_vk.dll`
+- `Kits\FidelityFX\signedbin\amd_fidelityfx_loader_vk.lib`
+- `Kits\FidelityFX\signedbin\amd_fidelityfx_radiancecache_dx12.dll`
+- `Kits\FidelityFX\signedbin\amd_fidelityfx_upscaler_dx12.dll`
+- `Kits\FidelityFX\signedbin\amd_fidelityfx_upscaler_vk.dll`
+- `Kits\FidelityFX\upscalers\fsr3\include\ffx_fsr2.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\ffx_fsr3upscaler.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\ffx_provider_fsr2.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\ffx_provider_fsr3upscale.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\ffx_spd.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr1\ffx_fsr1.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_accumulate.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_callbacks_hlsl.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_common.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_compute_luminance_pyramid.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_depth_clip.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_lock.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_postprocess_lock_status.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_rcas.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_reconstruct_previous_depth.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_reproject.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_resources.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_sample.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_tcr_autogen.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr2\ffx_fsr2_upsample.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3\ffx_fsr3_callbacks_hlsl.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3\ffx_fsr3_common.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3\ffx_fsr3_resources.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_accumulate.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_callbacks_hlsl.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_common.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_debug_view.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_luma_instability.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_luma_pyramid.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_prepare_inputs.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_prepare_reactivity.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_rcas.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_reproject.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_resources.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_sample.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_shading_change_pyramid.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_shading_change.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\fsr3upscaler\ffx_fsr3upscaler_upsample.h`
+- `Kits\FidelityFX\upscalers\fsr3\include\gpu\spd\ffx_spd.h`
+- `Kits\FidelityFX\upscalers\fsr3\internal\ffx_fsr2_maximum_bias.h`
+- `Kits\FidelityFX\upscalers\fsr3\internal\ffx_fsr2_private.h`
+- `Kits\FidelityFX\upscalers\fsr3\internal\ffx_fsr2_shaderblobs.cpp`
+- `Kits\FidelityFX\upscalers\fsr3\internal\ffx_fsr2_shaderblobs.h`
+- `Kits\FidelityFX\upscalers\fsr3\internal\ffx_fsr2.cpp`
+- `Kits\FidelityFX\upscalers\fsr3\internal\ffx_fsr3_private.h`
+- `Kits\FidelityFX\upscalers\fsr3\internal\ffx_fsr3upscaler_private.h`
+- `Kits\FidelityFX\upscalers\fsr3\internal\ffx_fsr3upscaler_shaderblobs.cpp`
+- `Kits\FidelityFX\upscalers\fsr3\internal\ffx_fsr3upscaler_shaderblobs.h`
+- `Kits\FidelityFX\upscalers\fsr3\internal\ffx_fsr3upscaler.cpp`
+- `Kits\FidelityFX\upscalers\fsr3\internal\ffx_provider_fsr2.cpp`
+- `Kits\FidelityFX\upscalers\fsr3\internal\ffx_provider_fsr3upscale.cpp`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr2_accumulate_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr2_autogen_reactive_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr2_compute_luminance_pyramid_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr2_debug_blit.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr2_depth_clip_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr2_lock_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr2_rcas_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr2_reconstruct_previous_depth_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr2_tcr_autogen_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr3upscaler_accumulate_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr3upscaler_autogen_reactive_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr3upscaler_debug_view_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr3upscaler_luma_instability_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr3upscaler_luma_pyramid_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr3upscaler_prepare_inputs_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr3upscaler_prepare_reactivity_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr3upscaler_rcas_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr3upscaler_shading_change_pass.hlsl`
+- `Kits\FidelityFX\upscalers\fsr3\internal\shaders\ffx_fsr3upscaler_shading_change_pyramid_pass.hlsl`
+- `Kits\FidelityFX\upscalers\include\ffx_upscale.h`
+- `Kits\FidelityFX\upscalers\include\ffx_upscale.hpp`
+- `Kits\OpenSource\amd\acs\amd_acs_ARM64_2022_MD.lib`
+- `Kits\OpenSource\amd\acs\amd_acs_ARM64_2022_MDd.lib`
+- `Kits\OpenSource\amd\acs\amd_acs_ARM64_2022_MT.lib`
+- `Kits\OpenSource\amd\acs\amd_acs_ARM64_2022_MTd.lib`
+- `Kits\OpenSource\amd\acs\amd_acs_ARM64.dll`
+- `Kits\OpenSource\amd\acs\amd_acs_ARM64.exp`
+- `Kits\OpenSource\amd\acs\amd_acs_ARM64.lib`
+- `Kits\OpenSource\amd\acs\amd_acs_ARM64d.exp`
+- `Kits\OpenSource\amd\acs\amd_acs_ARM64d.lib`
+- `Kits\OpenSource\amd\acs\amd_acs_x64_2019_MD.lib`
+- `Kits\OpenSource\amd\acs\amd_acs_x64_2019_MDd.lib`
+- `Kits\OpenSource\amd\acs\amd_acs_x64_2019_MT.lib`
+- `Kits\OpenSource\amd\acs\amd_acs_x64_2019_MTd.lib`
+- `Kits\OpenSource\amd\acs\amd_acs_x64.dll`
+- `Kits\OpenSource\amd\acs\amd_acs_x64.exp`
+- `Kits\OpenSource\amd\acs\amd_acs_x64.lib`
+- `Kits\OpenSource\amd\acs\amd_acs_x64d.exp`
+- `Kits\OpenSource\amd\acs\amd_acs_x64d.lib`
+- `Kits\OpenSource\amd\acs\amd_acs.h`
+- `Kits\OpenSource\amd\acs\LICENSE.txt`
+- `Kits\OpenSource\amd\acs\README.md`
+- `Kits\OpenSource\amd\ags\ags_shader_intrinsics_dx12.hlsl`
+- `Kits\OpenSource\amd\ags\amd_ags_x64.dll`
+- `Kits\OpenSource\amd\ags\amd_ags_x64.lib`
+- `Kits\OpenSource\amd\ags\amd_ags.chm`
+- `Kits\OpenSource\amd\ags\amd_ags.h`
+- `Kits\OpenSource\amd\ags\LICENSE.txt`
+- `Kits\OpenSource\amd\ags\README.md`
+- `Kits\OpenSource\amd\antilag2\ffx_antilag2_dx12.h`
+- `Kits\OpenSource\amd\antilag2\LICENSE.txt`
+- `Kits\OpenSource\amd\memoryallocator\D3D12MemAlloc.cpp`
+- `Kits\OpenSource\amd\memoryallocator\D3D12MemAlloc.h`
+- `Kits\OpenSource\amd\memoryallocator\license.txt`
+- `Kits\OpenSource\amd\memoryallocator\memoryallocator.cpp`
+- `Kits\OpenSource\amd\memoryallocator\memoryallocator.h`
+- `Kits\OpenSource\amd\memoryallocator\vk_mem_alloc.h`
+- `Kits\OpenSource\imgui\backends\imgui_impl_dx12.cpp`
+- `Kits\OpenSource\imgui\backends\imgui_impl_dx12.h`
+- `Kits\OpenSource\imgui\backends\imgui_impl_win32.cpp`
+- `Kits\OpenSource\imgui\backends\imgui_impl_win32.h`
+- `Kits\OpenSource\imgui\docs\BACKENDS.md`
+- `Kits\OpenSource\imgui\docs\CHANGELOG.txt`
+- `Kits\OpenSource\imgui\docs\CONTRIBUTING.md`
+- `Kits\OpenSource\imgui\docs\EXAMPLES.md`
+- `Kits\OpenSource\imgui\docs\FAQ.md`
+- `Kits\OpenSource\imgui\docs\FONTS.md`
+- `Kits\OpenSource\imgui\docs\README.md`
+- `Kits\OpenSource\imgui\docs\TODO.txt`
+- `Kits\OpenSource\imgui\imconfig.h`
+- `Kits\OpenSource\imgui\imgui_demo.cpp`
+- `Kits\OpenSource\imgui\imgui_draw.cpp`
+- `Kits\OpenSource\imgui\imgui_internal.h`
+- `Kits\OpenSource\imgui\imgui_tables.cpp`
+- `Kits\OpenSource\imgui\imgui_widgets.cpp`
+- `Kits\OpenSource\imgui\imgui.cpp`
+- `Kits\OpenSource\imgui\imgui.h`
+- `Kits\OpenSource\imgui\imstb_rectpack.h`
+- `Kits\OpenSource\imgui\imstb_textedit.h`
+- `Kits\OpenSource\imgui\imstb_truetype.h`
+- `Kits\OpenSource\imgui\LICENSE.txt`
+- `Kits\OpenSource\imgui\misc\cpp\imgui_stdlib.cpp`
+- `Kits\OpenSource\imgui\misc\cpp\imgui_stdlib.h`
+- `Kits\OpenSource\imgui\misc\cpp\README.txt`
+- `Kits\OpenSource\imgui\misc\debuggers\imgui.gdb`
+- `Kits\OpenSource\imgui\misc\debuggers\imgui.natstepfilter`
+- `Kits\OpenSource\imgui\misc\debuggers\imgui.natvis`
+- `Kits\OpenSource\imgui\misc\debuggers\README.txt`
+- `Kits\OpenSource\imgui\misc\fonts\binary_to_compressed_c.cpp`
+- `Kits\OpenSource\imgui\misc\fonts\Cousine-Regular.ttf`
+- `Kits\OpenSource\imgui\misc\fonts\DroidSans.ttf`
+- `Kits\OpenSource\imgui\misc\fonts\Karla-Regular.ttf`
+- `Kits\OpenSource\imgui\misc\fonts\ProggyClean.ttf`
+- `Kits\OpenSource\imgui\misc\fonts\ProggyTiny.ttf`
+- `Kits\OpenSource\imgui\misc\fonts\Roboto-Medium.ttf`
+- `Kits\OpenSource\imgui\misc\freetype\imgui_freetype.cpp`
+- `Kits\OpenSource\imgui\misc\freetype\imgui_freetype.h`
+- `Kits\OpenSource\imgui\misc\freetype\README.md`
+- `Kits\OpenSource\imgui\misc\README.txt`
+- `Kits\OpenSource\imgui\misc\single_file\imgui_single_file.h`
+- `Kits\OpenSource\nlohmann\json_fwd.hpp`
+- `Kits\OpenSource\nlohmann\json.hpp`
+- `Kits\OpenSource\nlohmann\LICENSE.MIT`
+- `Kits\OpenSource\nlohmann\version.txt`
+- `Kits\OpenSource\stb\LICENSE.MIT`
+- `Kits\OpenSource\stb\stb_image_write.h`
+- `Kits\OpenSource\stb\stb_image.h`
+- `Kits\OpenSource\vectormath\common.hpp`
+- `Kits\OpenSource\vectormath\docs\VectorMath-Library-Overview.pdf`
+- `Kits\OpenSource\vectormath\LICENSE.txt`
+- `Kits\OpenSource\vectormath\README.md`
+- `Kits\OpenSource\vectormath\scalar\matrix.hpp`
+- `Kits\OpenSource\vectormath\scalar\quaternion.hpp`
+- `Kits\OpenSource\vectormath\scalar\vector.hpp`
+- `Kits\OpenSource\vectormath\scalar\vectormath.hpp`
+- `Kits\OpenSource\vectormath\sse\boolinvec.hpp`
+- `Kits\OpenSource\vectormath\sse\floatinvec.hpp`
+- `Kits\OpenSource\vectormath\sse\internal.hpp`
+- `Kits\OpenSource\vectormath\sse\matrix.hpp`
+- `Kits\OpenSource\vectormath\sse\quaternion.hpp`
+- `Kits\OpenSource\vectormath\sse\vecidx.hpp`
+- `Kits\OpenSource\vectormath\sse\vector.hpp`
+- `Kits\OpenSource\vectormath\sse\vectormath.hpp`
+- `Kits\OpenSource\vectormath\vec2d.hpp`
+- `Kits\OpenSource\vectormath\vectormath.hpp`
+- `readme.md`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\config\denoiserconfig.json`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\debugoverlayrendermodule.cpp`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\debugoverlayrendermodule.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\denoiserrendermodule.cpp`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\denoiserrendermodule.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\denoisersettingshandler.cpp`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\denoisersettingshandler.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\dpiawarescaling.manifest`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\FidelityFX_Denoiser_Sample_2022.props`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\FidelityFX_Denoiser_Sample_2022.sln`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\FidelityFX_Denoiser_Sample_2022.vcxproj`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\FidelityFX_Denoiser_Sample_2022.vcxproj.filters`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\fsrapirendermodule.cpp`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\fsrapirendermodule.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\fsrsettingshandler.cpp`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\fsrsettingshandler.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\main.cpp`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\pathtracingrendermodule.cpp`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\pathtracingrendermodule.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\resources\cauldron.rc`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\resources\GPUOpenChip.ico`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\resources\resource.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\sample.cpp`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\sample.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\sampleautomation.cpp`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\sampleautomation.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\Basis.hlsli`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\Bindings.hlsli`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\Color.hlsli`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\DebugOverlay.cs.hlsl`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\DebugOverlayData.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\DenoisingCompose.cs.hlsl`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\DenoisingData.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\DenoisingPrepare.cs.hlsl`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\Dispatch.hlsli`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\Geometry.hlsli`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\Lighting.hlsli`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\Material.hlsli`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\Numeric.hlsli`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\PackedData.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\PathTracing.cs.hlsl`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\PathTracing.hlsli`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\PathTracingData.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\Random.hlsli`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\Sampling.hlsli`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\Shadow.hlsli`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\Transformation.hlsli`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\Types.h`
+- `Samples\Denoisers\FidelityFX_Denoiser\dx12\shaders\UnitVector.hlsli`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\config.json`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\D3DBase.h`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\D3DPipeline.cpp`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\D3DPipeline.h`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\dpiawarescaling.manifest`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\DXC.cpp`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\DXC.h`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\FidelityFX_NRC_2022.props`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\FidelityFX_NRC_2022.sln`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\FidelityFX_NRC_2022.vcxproj`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\FidelityFX_NRC_2022.vcxproj.filters`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\RenderManager.cpp`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\RenderManager.h`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\resources\cauldron.rc`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\resources\GPUOpenChip.ico`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\resources\resource.h`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\ShaderGraph.cpp`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\ShaderGraph.h`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\Basis.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\bsdf\Beckmann.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\bsdf\BSDF.hlsli`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\bsdf\GGX.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\bsdf\Simple.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\Camera.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\Cel.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\color\Color.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\color\Grade.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\Constants.hlsli`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\Ctor.hlsli`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\FrameCtx.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\Half.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\Hash.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\Hatch.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\integrator\PT.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\light\Planar.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\Math.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\RadianceCache.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\random\Halton.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\random\OwenSobol.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\random\PCG.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\random\Random.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\Ray.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\texture\Simple.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\tracable\Boolean.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\tracable\Intersector.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\tracable\KIFS.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\tracable\Primitive.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\tracable\SimpleCSG.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\Transform.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\common\Triplanar.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\scene\Composite.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\scene\Display.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\scene\Meta.json`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\shaders\scene\Renderer.hlsl`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\utils\Assert.h`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\utils\Backtrace.cpp`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\utils\Backtrace.h`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\utils\FilesystemUtils.cpp`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\utils\FilesystemUtils.h`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\utils\HighResTimer.h`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\utils\Json.cpp`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\utils\Json.h`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\utils\Log.cpp`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\utils\Log.h`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\utils\StringUtils.cpp`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\utils\StringUtils.h`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\vcpkg.json`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\Win32.cpp`
+- `Samples\RadianceCaches\FidelityFX_NRC\dx12\Win32.h`
+- `Samples\Upscalers\FidelityFX_FSR\dx12\config\fsrapiconfig.json`
+- `Samples\Upscalers\FidelityFX_FSR\dx12\dpiawarescaling.manifest`
+- `Samples\Upscalers\FidelityFX_FSR\dx12\FidelityFX_FSR_2022.props`
+- `Samples\Upscalers\FidelityFX_FSR\dx12\FidelityFX_FSR_2022.sln`
+- `Samples\Upscalers\FidelityFX_FSR\dx12\FidelityFX_FSR_2022.vcxproj`
+- `Samples\Upscalers\FidelityFX_FSR\dx12\FidelityFX_FSR_2022.vcxproj.filters`
+- `Samples\Upscalers\FidelityFX_FSR\dx12\resources\cauldron.rc`
+- `Samples\Upscalers\FidelityFX_FSR\dx12\resources\GPUOpenChip.ico`
+- `Samples\Upscalers\FidelityFX_FSR\dx12\resources\resource.h`
+- `Samples\Upscalers\FidelityFX_FSR\internal\fsrapirendermodule.cpp`
+- `Samples\Upscalers\FidelityFX_FSR\internal\fsrapirendermodule.h`
+- `Samples\Upscalers\FidelityFX_FSR\internal\fsrsettingshandler.cpp`
+- `Samples\Upscalers\FidelityFX_FSR\internal\fsrsettingshandler.h`
+- `Samples\Upscalers\FidelityFX_FSR\internal\main.cpp`
+- `Samples\Upscalers\FidelityFX_FSR\internal\sample.cpp`
+- `Samples\Upscalers\FidelityFX_FSR\internal\sample.h`
+- `Samples\Upscalers\FidelityFX_FSR\vk\config\fsrapiconfig.json`
+- `Samples\Upscalers\FidelityFX_FSR\vk\dpiawarescaling.manifest`
+- `Samples\Upscalers\FidelityFX_FSR\vk\FidelityFX_FSR_2022.props`
+- `Samples\Upscalers\FidelityFX_FSR\vk\FidelityFX_FSR_2022.sln`
+- `Samples\Upscalers\FidelityFX_FSR\vk\FidelityFX_FSR_2022.vcxproj`
+- `Samples\Upscalers\FidelityFX_FSR\vk\FidelityFX_FSR_2022.vcxproj.filters`
+- `Samples\Upscalers\FidelityFX_FSR\vk\fsrapirendermodule.cpp`
+- `Samples\Upscalers\FidelityFX_FSR\vk\resources\cauldron.rc`
+- `Samples\Upscalers\FidelityFX_FSR\vk\resources\GPUOpenChip.ico`
+- `Samples\Upscalers\FidelityFX_FSR\vk\resources\resource.h`
+- `Tools\media_delivery\MediaDelivery.exe`
+- `UpdateMedia.bat`
+
+are subject to the following license:
+
+Copyright (C) Advanced Micro Devices, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+------------------------------------------------------------------------------------------------------------
+3.2 D3D12 Memory Allocator (MIT License)
+------------------------------------------------------------------------------------------------------------
+
+Copyright (c) 2019-2026 Advanced Micro Devices, Inc. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+Notices and licenses file
+_________________________
+
+AMD copyrighted code (MIT)
+Copyright (c) 2019 Advanced Micro Devices, Inc. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy,
+modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+Dependecnies on microsoft-directx-graphics-samples v-u (MIT)
+
+Copyright (c) 2019 Advanced Micro Devices, Inc. All rights reserved.
+Copyright (c) Microsoft. All rights reserved.
+
+This code is licensed under the MIT License (MIT).
+THIS CODE IS PROVIDED *AS IS* WITHOUT WARRANTY OF
+ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING ANY
+IMPLIED WARRANTIES OF FITNESS FOR A PARTICULAR
+PURPOSE, MERCHANTABILITY, OR NON-INFRINGEMENT.
+
+
+gpuopen-librariesandsdks-vulkanmemoryallocator v-u (MIT)
+Copyright (c) 2019-2022 Advanced Micro Devices, Inc. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+------------------------------------------------------------------------------------------------------------
+3.3 NVIDIA Image Scaling (MIT License)
+------------------------------------------------------------------------------------------------------------
+
+The MIT License(MIT)
+
+Copyright(c) 2022 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files(the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and / or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions :
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+3.4 mingw-w64 runtime (Zope Public License 2.1)
+------------------------------------------------------------------------------------------------------------
+
+With exception of certain parts that are prominently marked as being
+in the Public Domain, BSD, or LGPL this Software is provided under the
+Zope Public License (ZPL) Version 2.1.
+
+Copyright (c) 2009 - 2013 by the mingw-w64 project
+
+See the AUTHORS file for the list of contributors to the mingw-w64 project.
+
+This license has been certified as open source. It has also been designated
+as GPL compatible by the Free Software Foundation (FSF).
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+   1. Redistributions in source code must retain the accompanying copyright
+      notice, this list of conditions, and the following disclaimer.
+   2. Redistributions in binary form must reproduce the accompanying
+      copyright notice, this list of conditions, and the following disclaimer
+      in the documentation and/or other materials provided with the
+      distribution.
+   3. Names of the copyright holders must not be used to endorse or promote
+      products derived from this software without prior written permission
+      from the copyright holders.
+   4. The right to distribute this software or to use it for any purpose does
+      not give you the right to use Servicemarks (sm) or Trademarks (tm) of
+      the copyright holders.  Use of them is covered by separate agreement
+      with the copyright holders.
+   5. If any files are modified, you must cause the modified files to carry
+      prominent notices stating that you changed the files and the date of
+      any change.
+
+Disclaimer
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS ``AS IS'' AND ANY EXPRESSED
+OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO
+EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA,
+OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
+EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+
+------------------------------------------------------------------------------------------------------------
+3.5 mingw-w64 winpthreads
+------------------------------------------------------------------------------------------------------------
+
+Copyright (c) 2011 mingw-w64 project
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+
+/*
+ * Parts of this library are derived by:
+ *
+ * Posix Threads library for Microsoft Windows
+ *
+ * Use at own risk, there is no implied warranty to this code.
+ * It uses undocumented features of Microsoft Windows that can change
+ * at any time in the future.
+ *
+ * (C) 2010 Lockless Inc.
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without modification,
+ * are permitted provided that the following conditions are met:
+ *
+ *
+ *  * Redistributions of source code must retain the above copyright notice,
+ *    this list of conditions and the following disclaimer.
+ *  * Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *  * Neither the name of Lockless Inc. nor the names of its contributors may be
+ *    used to endorse or promote products derived from this software without
+ *    specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AN
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+ * IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ * INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+ * BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ * DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+ * LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+ * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ * OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+
+
+------------------------------------------------------------------------------------------------------------
+3.6 The Rust standard library (MIT License)
+------------------------------------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) The Rust Project Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+------------------------------------------------------------------------------------------------------------
+3.7 Rust libraries (crates)
+------------------------------------------------------------------------------------------------------------
+
+------------------------------------------------------------------------------------------------------------
+BSD 3-Clause "New" or "Revised" License
+Used by: opus-pure 0.2.4
+
+Copyright 2026 Stephen Berry
+
+Copyright 2026 restsend.com
+
+Copyright 2001-2023 Xiph.Org, Skype Limited, Octasic,
+                    Jean-Marc Valin, Timothy B. Terriberry,
+                    CSIRO, Gregory Maxwell, Mark Borgerding,
+                    Erik de Castro Lopo, Mozilla, Amazon
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+- Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+
+- Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+- Neither the name of Internet Society, IETF or IETF Trust, nor the
+names of specific contributors, may be used to endorse or promote
+products derived from this software without specific prior written
+permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER
+OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Opus is subject to the royalty-free patent licenses which are
+specified at:
+
+Xiph.Org Foundation:
+https://datatracker.ietf.org/ipr/1524/
+
+Microsoft Corporation:
+https://datatracker.ietf.org/ipr/1914/
+
+Broadcom Corporation:
+https://datatracker.ietf.org/ipr/1526/
+------------------------------------------------------------------------------------------------------------
+Creative Commons Zero v1.0 Universal
+Used by: blake3 1.8.7, constant_time_eq 0.4.2
+
+Creative Commons Legal Code
+
+CC0 1.0 Universal
+
+    CREATIVE COMMONS CORPORATION IS NOT A LAW FIRM AND DOES NOT PROVIDE
+    LEGAL SERVICES. DISTRIBUTION OF THIS DOCUMENT DOES NOT CREATE AN
+    ATTORNEY-CLIENT RELATIONSHIP. CREATIVE COMMONS PROVIDES THIS
+    INFORMATION ON AN "AS-IS" BASIS. CREATIVE COMMONS MAKES NO WARRANTIES
+    REGARDING THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS
+    PROVIDED HEREUNDER, AND DISCLAIMS LIABILITY FOR DAMAGES RESULTING FROM
+    THE USE OF THIS DOCUMENT OR THE INFORMATION OR WORKS PROVIDED
+    HEREUNDER.
+
+Statement of Purpose
+
+The laws of most jurisdictions throughout the world automatically confer
+exclusive Copyright and Related Rights (defined below) upon the creator
+and subsequent owner(s) (each and all, an "owner") of an original work of
+authorship and/or a database (each, a "Work").
+
+Certain owners wish to permanently relinquish those rights to a Work for
+the purpose of contributing to a commons of creative, cultural and
+scientific works ("Commons") that the public can reliably and without fear
+of later claims of infringement build upon, modify, incorporate in other
+works, reuse and redistribute as freely as possible in any form whatsoever
+and for any purposes, including without limitation commercial purposes.
+These owners may contribute to the Commons to promote the ideal of a free
+culture and the further production of creative, cultural and scientific
+works, or to gain reputation or greater distribution for their Work in
+part through the use and efforts of others.
+
+For these and/or other purposes and motivations, and without any
+expectation of additional consideration or compensation, the person
+associating CC0 with a Work (the "Affirmer"), to the extent that he or she
+is an owner of Copyright and Related Rights in the Work, voluntarily
+elects to apply CC0 to the Work and publicly distribute the Work under its
+terms, with knowledge of his or her Copyright and Related Rights in the
+Work and the meaning and intended legal effect of CC0 on those rights.
+
+1. Copyright and Related Rights. A Work made available under CC0 may be
+protected by copyright and related or neighboring rights ("Copyright and
+Related Rights"). Copyright and Related Rights include, but are not
+limited to, the following:
+
+  i. the right to reproduce, adapt, distribute, perform, display,
+     communicate, and translate a Work;
+ ii. moral rights retained by the original author(s) and/or performer(s);
+iii. publicity and privacy rights pertaining to a person's image or
+     likeness depicted in a Work;
+ iv. rights protecting against unfair competition in regards to a Work,
+     subject to the limitations in paragraph 4(a), below;
+  v. rights protecting the extraction, dissemination, use and reuse of data
+     in a Work;
+ vi. database rights (such as those arising under Directive 96/9/EC of the
+     European Parliament and of the Council of 11 March 1996 on the legal
+     protection of databases, and under any national implementation
+     thereof, including any amended or successor version of such
+     directive); and
+vii. other similar, equivalent or corresponding rights throughout the
+     world based on applicable law or treaty, and any national
+     implementations thereof.
+
+2. Waiver. To the greatest extent permitted by, but not in contravention
+of, applicable law, Affirmer hereby overtly, fully, permanently,
+irrevocably and unconditionally waives, abandons, and surrenders all of
+Affirmer's Copyright and Related Rights and associated claims and causes
+of action, whether now known or unknown (including existing as well as
+future claims and causes of action), in the Work (i) in all territories
+worldwide, (ii) for the maximum duration provided by applicable law or
+treaty (including future time extensions), (iii) in any current or future
+medium and for any number of copies, and (iv) for any purpose whatsoever,
+including without limitation commercial, advertising or promotional
+purposes (the "Waiver"). Affirmer makes the Waiver for the benefit of each
+member of the public at large and to the detriment of Affirmer's heirs and
+successors, fully intending that such Waiver shall not be subject to
+revocation, rescission, cancellation, termination, or any other legal or
+equitable action to disrupt the quiet enjoyment of the Work by the public
+as contemplated by Affirmer's express Statement of Purpose.
+
+3. Public License Fallback. Should any part of the Waiver for any reason
+be judged legally invalid or ineffective under applicable law, then the
+Waiver shall be preserved to the maximum extent permitted taking into
+account Affirmer's express Statement of Purpose. In addition, to the
+extent the Waiver is so judged Affirmer hereby grants to each affected
+person a royalty-free, non transferable, non sublicensable, non exclusive,
+irrevocable and unconditional license to exercise Affirmer's Copyright and
+Related Rights in the Work (i) in all territories worldwide, (ii) for the
+maximum duration provided by applicable law or treaty (including future
+time extensions), (iii) in any current or future medium and for any number
+of copies, and (iv) for any purpose whatsoever, including without
+limitation commercial, advertising or promotional purposes (the
+"License"). The License shall be deemed effective as of the date CC0 was
+applied by Affirmer to the Work. Should any part of the License for any
+reason be judged legally invalid or ineffective under applicable law, such
+partial invalidity or ineffectiveness shall not invalidate the remainder
+of the License, and in such case Affirmer hereby affirms that he or she
+will not (i) exercise any of his or her remaining Copyright and Related
+Rights in the Work or (ii) assert any associated claims and causes of
+action with respect to the Work, in either case contrary to Affirmer's
+express Statement of Purpose.
+
+4. Limitations and Disclaimers.
+
+ a. No trademark or patent rights held by Affirmer are waived, abandoned,
+    surrendered, licensed or otherwise affected by this document.
+ b. Affirmer offers the Work as-is and makes no representations or
+    warranties of any kind concerning the Work, express, implied,
+    statutory or otherwise, including without limitation warranties of
+    title, merchantability, fitness for a particular purpose, non
+    infringement, or the absence of latent or other defects, accuracy, or
+    the present or absence of errors, whether or not discoverable, all to
+    the greatest extent permissible under applicable law.
+ c. Affirmer disclaims responsibility for clearing rights of other persons
+    that may apply to the Work or any use thereof, including without
+    limitation any person's Copyright and Related Rights in the Work.
+    Further, Affirmer disclaims responsibility for obtaining any necessary
+    consents, permissions or other rights required for any use of the
+    Work.
+ d. Affirmer understands and acknowledges that Creative Commons is not a
+    party to this document and has no duty or obligation with respect to
+    this CC0 or use of the Work.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: cfg-if 1.0.5
+
+Copyright (c) 2014 Alex Crichton
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: log 0.4.35, regex-automata 0.4.19, regex-syntax 0.8.12
+
+Copyright (c) 2014 The Rust Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: object 0.41.0
+
+Copyright (c) 2015 The Gimli Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: heck 0.5.0
+
+Copyright (c) 2015 The Rust Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: utf8parse 0.2.2
+
+Copyright (c) 2016 Joe Wilm
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: thread_local 1.1.10
+
+Copyright (c) 2016 The Rust Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: smallvec 1.16.6
+
+Copyright (c) 2018 The Servo Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: sharded-slab 0.1.7
+
+Copyright (c) 2019 Eliza Weisman
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: matchers 0.2.0
+
+Copyright (c) 2019 Eliza Weisman
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: tracing-attributes 0.1.31, tracing-core 0.1.36, tracing-log 0.2.0, tracing-subscriber 0.3.23, tracing 0.1.44
+
+Copyright (c) 2019 Tokio Contributors
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: cpufeatures 0.3.1
+
+Copyright (c) 2020-2026 The RustCrypto Project Developers
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: anstream 1.0.0, anstyle-parse 1.0.0, anstyle-query 1.1.5, anstyle-wincon 3.0.11, anstyle 1.0.14, clap 4.6.9, clap_builder 4.6.7, clap_derive 4.6.9, clap_lex 1.1.2, colorchoice 1.0.5, is_terminal_polyfill 1.70.2, once_cell_polyfill 1.70.2
+
+Copyright (c) Individual contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: arrayvec 0.7.8
+
+Copyright (c) Ulrik Sverdrup "bluss" 2015-2023
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: iced-x86 1.22.0, windows-collections 0.3.2, windows-core 0.62.2, windows-future 0.3.2, windows-implement 0.60.2, windows-interface 0.59.3, windows-link 0.2.1, windows-numerics 0.3.1, windows-result 0.4.1, windows-strings 0.5.1, windows-sys 0.61.2, windows-threading 0.2.1, windows 0.62.2
+
+MIT License
+
+Copyright (c) <year> <copyright holders>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: anyhow 1.0.104, lazy_static 1.5.1, once_cell 1.21.4, pin-project-lite 0.2.18, proc-macro2 1.0.107, quote 1.0.47, syn 2.0.119, syn 3.0.10, thiserror-impl 2.0.21, thiserror 2.0.21, unicode-ident 1.0.27
+
+Permission is hereby granted, free of charge, to any
+person obtaining a copy of this software and associated
+documentation files (the "Software"), to deal in the
+Software without restriction, including without
+limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software
+is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice
+shall be included in all copies or substantial portions
+of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED
+TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
+PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT
+SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
+IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: tracing-core 0.1.36
+
+The MIT License (MIT)
+
+Copyright (c) 2014 Mathijs van de Nes
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: memchr 2.8.3, walkdir 2.5.1
+
+The MIT License (MIT)
+
+Copyright (c) 2015 Andrew Gallant
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: strsim 0.11.1
+
+The MIT License (MIT)
+
+Copyright (c) 2015 Danny Guo
+Copyright (c) 2016 Titus Wormer <tituswormer@gmail.com>
+Copyright (c) 2018 Akash Kurdekar
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: same-file 1.0.6, winapi-util 0.1.11
+
+The MIT License (MIT)
+
+Copyright (c) 2017 Andrew Gallant
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+MIT License
+Used by: nu-ansi-term 0.50.3
+
+The MIT License (MIT)
+
+Copyright (c) 2014 Benjamin Sago
+Copyright (c) 2021-2022 The Nushell Project Developers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------------------------------------------------
+Unicode License v3
+Used by: unicode-ident 1.0.27
+
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2023 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+
+------------------------------------------------------------------------------------------------------------
+zlib License
+Used by: zlib-rs 0.6.8
+
+(C) 2024 Trifecta Tech Foundation
+
+This software is provided 'as-is', without any express or implied
+warranty. In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any source distribution.
+
+
+
+------------------------------------------------------------------------------------------------------------
+3.8 GCC Runtime Library Exception, version 3.1
+------------------------------------------------------------------------------------------------------------
+
+GCC RUNTIME LIBRARY EXCEPTION
+
+Version 3.1, 31 March 2009
+
+Copyright © 2009 Free Software Foundation, Inc. <https://fsf.org/>
+
+Everyone is permitted to copy and distribute verbatim copies of this license document, but changing it is not allowed.
+
+This GCC Runtime Library Exception ("Exception") is an additional permission under section 7 of the GNU General Public License, version 3 ("GPLv3"). It applies to a given file (the "Runtime Library") that bears a notice placed by the copyright holder of the file stating that the file is governed by GPLv3 along with this Exception.
+
+When you use GCC to compile a program, GCC may combine portions of certain GCC header files and runtime libraries with the compiled program. The purpose of this Exception is to allow compilation of non-GPL (including proprietary) programs to use, in this way, the header files and runtime libraries covered by this Exception.
+0. Definitions.
+
+A file is an "Independent Module" if it either requires the Runtime Library for execution after a Compilation Process, or makes use of an interface provided by the Runtime Library, but is not otherwise based on the Runtime Library.
+
+"GCC" means a version of the GNU Compiler Collection, with or without modifications, governed by version 3 (or a specified later version) of the GNU General Public License (GPL) with the option of using any subsequent versions published by the FSF.
+
+"GPL-compatible Software" is software whose conditions of propagation, modification and use would permit combination with GCC in accord with the license of GCC.
+
+"Target Code" refers to output from any compiler for a real or virtual target processor architecture, in executable form or suitable for input to an assembler, loader, linker and/or execution phase. Notwithstanding that, Target Code does not include data in any format that is used as a compiler intermediate representation, or used for producing a compiler intermediate representation.
+
+The "Compilation Process" transforms code entirely represented in non-intermediate languages designed for human-written code, and/or in Java Virtual Machine byte code, into Target Code. Thus, for example, use of source code generators and preprocessors need not be considered part of the Compilation Process, since the Compilation Process can be understood as starting with the output of the generators or preprocessors.
+
+A Compilation Process is "Eligible" if it is done using GCC, alone or with other GPL-compatible software, or if it is done without using any work based on GCC. For example, using non-GPL-compatible Software to optimize any GCC intermediate representations would not qualify as an Eligible Compilation Process.
+1. Grant of Additional Permission.
+
+You have permission to propagate a work of Target Code formed by combining the Runtime Library with Independent Modules, even if such propagation would otherwise violate the terms of GPLv3, provided that all Target Code was generated by Eligible Compilation Processes. You may then convey such a combination under terms of your choice, consistent with the licensing of the Independent Modules.
+2. No Weakening of GCC Copyleft.
+
+The availability of this Exception does not imply any general presumption that third-party software is unaffected by the copyleft requirements of the license of GCC.
+
+
+------------------------------------------------------------------------------------------------------------
+3.9 GNU General Public License, version 3
+------------------------------------------------------------------------------------------------------------
+
+GNU GENERAL PUBLIC LICENSE
+
+Version 3, 29 June 2007
+
+Copyright © 2007 Free Software Foundation, Inc. <https://fsf.org/>
+
+Everyone is permitted to copy and distribute verbatim copies of this license document, but changing it is not allowed.
+
+Preamble
+
+The GNU General Public License is a free, copyleft license for software and other kinds of works.
+
+The licenses for most software and other practical works are designed to take away your freedom to share and change the works. By contrast, the GNU General Public License is intended to guarantee your freedom to share and change all versions of a program--to make sure it remains free software for all its users. We, the Free Software Foundation, use the GNU General Public License for most of our software; it applies also to any other work released this way by its authors. You can apply it to your programs, too.
+
+When we speak of free software, we are referring to freedom, not price. Our General Public Licenses are designed to make sure that you have the freedom to distribute copies of free software (and charge for them if you wish), that you receive source code or can get it if you want it, that you can change the software or use pieces of it in new free programs, and that you know you can do these things.
+
+To protect your rights, we need to prevent others from denying you these rights or asking you to surrender the rights. Therefore, you have certain responsibilities if you distribute copies of the software, or if you modify it: responsibilities to respect the freedom of others.
+
+For example, if you distribute copies of such a program, whether gratis or for a fee, you must pass on to the recipients the same freedoms that you received. You must make sure that they, too, receive or can get the source code. And you must show them these terms so they know their rights.
+
+Developers that use the GNU GPL protect your rights with two steps: (1) assert copyright on the software, and (2) offer you this License giving you legal permission to copy, distribute and/or modify it.
+
+For the developers' and authors' protection, the GPL clearly explains that there is no warranty for this free software. For both users' and authors' sake, the GPL requires that modified versions be marked as changed, so that their problems will not be attributed erroneously to authors of previous versions.
+
+Some devices are designed to deny users access to install or run modified versions of the software inside them, although the manufacturer can do so. This is fundamentally incompatible with the aim of protecting users' freedom to change the software. The systematic pattern of such abuse occurs in the area of products for individuals to use, which is precisely where it is most unacceptable. Therefore, we have designed this version of the GPL to prohibit the practice for those products. If such problems arise substantially in other domains, we stand ready to extend this provision to those domains in future versions of the GPL, as needed to protect the freedom of users.
+
+Finally, every program is threatened constantly by software patents. States should not allow patents to restrict development and use of software on general-purpose computers, but in those that do, we wish to avoid the special danger that patents applied to a free program could make it effectively proprietary. To prevent this, the GPL assures that patents cannot be used to render the program non-free.
+
+The precise terms and conditions for copying, distribution and modification follow.
+
+TERMS AND CONDITIONS
+
+    0. Definitions.
+
+    "This License" refers to version 3 of the GNU General Public License.
+
+    "Copyright" also means copyright-like laws that apply to other kinds of works, such as semiconductor masks.
+
+    "The Program" refers to any copyrightable work licensed under this License. Each licensee is addressed as "you". "Licensees" and "recipients" may be individuals or organizations.
+
+    To "modify" a work means to copy from or adapt all or part of the work in a fashion requiring copyright permission, other than the making of an exact copy. The resulting work is called a "modified version" of the earlier work or a work "based on" the earlier work.
+
+    A "covered work" means either the unmodified Program or a work based on the Program.
+
+    To "propagate" a work means to do anything with it that, without permission, would make you directly or secondarily liable for infringement under applicable copyright law, except executing it on a computer or modifying a private copy. Propagation includes copying, distribution (with or without modification), making available to the public, and in some countries other activities as well.
+
+    To "convey" a work means any kind of propagation that enables other parties to make or receive copies. Mere interaction with a user through a computer network, with no transfer of a copy, is not conveying.
+
+    An interactive user interface displays "Appropriate Legal Notices" to the extent that it includes a convenient and prominently visible feature that (1) displays an appropriate copyright notice, and (2) tells the user that there is no warranty for the work (except to the extent that warranties are provided), that licensees may convey the work under this License, and how to view a copy of this License. If the interface presents a list of user commands or options, such as a menu, a prominent item in the list meets this criterion.
+    1. Source Code.
+    The "source code" for a work means the preferred form of the work for making modifications to it. "Object code" means any non-source form of a work.
+
+    A "Standard Interface" means an interface that either is an official standard defined by a recognized standards body, or, in the case of interfaces specified for a particular programming language, one that is widely used among developers working in that language.
+
+    The "System Libraries" of an executable work include anything, other than the work as a whole, that (a) is included in the normal form of packaging a Major Component, but which is not part of that Major Component, and (b) serves only to enable use of the work with that Major Component, or to implement a Standard Interface for which an implementation is available to the public in source code form. A "Major Component", in this context, means a major essential component (kernel, window system, and so on) of the specific operating system (if any) on which the executable work runs, or a compiler used to produce the work, or an object code interpreter used to run it.
+
+    The "Corresponding Source" for a work in object code form means all the source code needed to generate, install, and (for an executable work) run the object code and to modify the work, including scripts to control those activities. However, it does not include the work's System Libraries, or general-purpose tools or generally available free programs which are used unmodified in performing those activities but which are not part of the work. For example, Corresponding Source includes interface definition files associated with source files for the work, and the source code for shared libraries and dynamically linked subprograms that the work is specifically designed to require, such as by intimate data communication or control flow between those subprograms and other parts of the work.
+
+    The Corresponding Source need not include anything that users can regenerate automatically from other parts of the Corresponding Source.
+
+    The Corresponding Source for a work in source code form is that same work.
+    2. Basic Permissions.
+    All rights granted under this License are granted for the term of copyright on the Program, and are irrevocable provided the stated conditions are met. This License explicitly affirms your unlimited permission to run the unmodified Program. The output from running a covered work is covered by this License only if the output, given its content, constitutes a covered work. This License acknowledges your rights of fair use or other equivalent, as provided by copyright law.
+
+    You may make, run and propagate covered works that you do not convey, without conditions so long as your license otherwise remains in force. You may convey covered works to others for the sole purpose of having them make modifications exclusively for you, or provide you with facilities for running those works, provided that you comply with the terms of this License in conveying all material for which you do not control copyright. Those thus making or running the covered works for you must do so exclusively on your behalf, under your direction and control, on terms that prohibit them from making any copies of your copyrighted material outside their relationship with you.
+
+    Conveying under any other circumstances is permitted solely under the conditions stated below. Sublicensing is not allowed; section 10 makes it unnecessary.
+    3. Protecting Users' Legal Rights From Anti-Circumvention Law.
+    No covered work shall be deemed part of an effective technological measure under any applicable law fulfilling obligations under article 11 of the WIPO copyright treaty adopted on 20 December 1996, or similar laws prohibiting or restricting circumvention of such measures.
+
+    When you convey a covered work, you waive any legal power to forbid circumvention of technological measures to the extent such circumvention is effected by exercising rights under this License with respect to the covered work, and you disclaim any intention to limit operation or modification of the work as a means of enforcing, against the work's users, your or third parties' legal rights to forbid circumvention of technological measures.
+    4. Conveying Verbatim Copies.
+    You may convey verbatim copies of the Program's source code as you receive it, in any medium, provided that you conspicuously and appropriately publish on each copy an appropriate copyright notice; keep intact all notices stating that this License and any non-permissive terms added in accord with section 7 apply to the code; keep intact all notices of the absence of any warranty; and give all recipients a copy of this License along with the Program.
+
+    You may charge any price or no price for each copy that you convey, and you may offer support or warranty protection for a fee.
+    5. Conveying Modified Source Versions.
+    You may convey a work based on the Program, or the modifications to produce it from the Program, in the form of source code under the terms of section 4, provided that you also meet all of these conditions:
+        a) The work must carry prominent notices stating that you modified it, and giving a relevant date.
+        b) The work must carry prominent notices stating that it is released under this License and any conditions added under section 7. This requirement modifies the requirement in section 4 to "keep intact all notices".
+        c) You must license the entire work, as a whole, under this License to anyone who comes into possession of a copy. This License will therefore apply, along with any applicable section 7 additional terms, to the whole of the work, and all its parts, regardless of how they are packaged. This License gives no permission to license the work in any other way, but it does not invalidate such permission if you have separately received it.
+        d) If the work has interactive user interfaces, each must display Appropriate Legal Notices; however, if the Program has interactive interfaces that do not display Appropriate Legal Notices, your work need not make them do so.
+
+    A compilation of a covered work with other separate and independent works, which are not by their nature extensions of the covered work, and which are not combined with it such as to form a larger program, in or on a volume of a storage or distribution medium, is called an "aggregate" if the compilation and its resulting copyright are not used to limit the access or legal rights of the compilation's users beyond what the individual works permit. Inclusion of a covered work in an aggregate does not cause this License to apply to the other parts of the aggregate.
+    6. Conveying Non-Source Forms.
+    You may convey a covered work in object code form under the terms of sections 4 and 5, provided that you also convey the machine-readable Corresponding Source under the terms of this License, in one of these ways:
+        a) Convey the object code in, or embodied in, a physical product (including a physical distribution medium), accompanied by the Corresponding Source fixed on a durable physical medium customarily used for software interchange.
+        b) Convey the object code in, or embodied in, a physical product (including a physical distribution medium), accompanied by a written offer, valid for at least three years and valid for as long as you offer spare parts or customer support for that product model, to give anyone who possesses the object code either (1) a copy of the Corresponding Source for all the software in the product that is covered by this License, on a durable physical medium customarily used for software interchange, for a price no more than your reasonable cost of physically performing this conveying of source, or (2) access to copy the Corresponding Source from a network server at no charge.
+        c) Convey individual copies of the object code with a copy of the written offer to provide the Corresponding Source. This alternative is allowed only occasionally and noncommercially, and only if you received the object code with such an offer, in accord with subsection 6b.
+        d) Convey the object code by offering access from a designated place (gratis or for a charge), and offer equivalent access to the Corresponding Source in the same way through the same place at no further charge. You need not require recipients to copy the Corresponding Source along with the object code. If the place to copy the object code is a network server, the Corresponding Source may be on a different server (operated by you or a third party) that supports equivalent copying facilities, provided you maintain clear directions next to the object code saying where to find the Corresponding Source. Regardless of what server hosts the Corresponding Source, you remain obligated to ensure that it is available for as long as needed to satisfy these requirements.
+        e) Convey the object code using peer-to-peer transmission, provided you inform other peers where the object code and Corresponding Source of the work are being offered to the general public at no charge under subsection 6d.
+
+    A separable portion of the object code, whose source code is excluded from the Corresponding Source as a System Library, need not be included in conveying the object code work.
+
+    A "User Product" is either (1) a "consumer product", which means any tangible personal property which is normally used for personal, family, or household purposes, or (2) anything designed or sold for incorporation into a dwelling. In determining whether a product is a consumer product, doubtful cases shall be resolved in favor of coverage. For a particular product received by a particular user, "normally used" refers to a typical or common use of that class of product, regardless of the status of the particular user or of the way in which the particular user actually uses, or expects or is expected to use, the product. A product is a consumer product regardless of whether the product has substantial commercial, industrial or non-consumer uses, unless such uses represent the only significant mode of use of the product.
+
+    "Installation Information" for a User Product means any methods, procedures, authorization keys, or other information required to install and execute modified versions of a covered work in that User Product from a modified version of its Corresponding Source. The information must suffice to ensure that the continued functioning of the modified object code is in no case prevented or interfered with solely because modification has been made.
+
+    If you convey an object code work under this section in, or with, or specifically for use in, a User Product, and the conveying occurs as part of a transaction in which the right of possession and use of the User Product is transferred to the recipient in perpetuity or for a fixed term (regardless of how the transaction is characterized), the Corresponding Source conveyed under this section must be accompanied by the Installation Information. But this requirement does not apply if neither you nor any third party retains the ability to install modified object code on the User Product (for example, the work has been installed in ROM).
+
+    The requirement to provide Installation Information does not include a requirement to continue to provide support service, warranty, or updates for a work that has been modified or installed by the recipient, or for the User Product in which it has been modified or installed. Access to a network may be denied when the modification itself materially and adversely affects the operation of the network or violates the rules and protocols for communication across the network.
+
+    Corresponding Source conveyed, and Installation Information provided, in accord with this section must be in a format that is publicly documented (and with an implementation available to the public in source code form), and must require no special password or key for unpacking, reading or copying.
+    7. Additional Terms.
+    "Additional permissions" are terms that supplement the terms of this License by making exceptions from one or more of its conditions. Additional permissions that are applicable to the entire Program shall be treated as though they were included in this License, to the extent that they are valid under applicable law. If additional permissions apply only to part of the Program, that part may be used separately under those permissions, but the entire Program remains governed by this License without regard to the additional permissions.
+
+    When you convey a copy of a covered work, you may at your option remove any additional permissions from that copy, or from any part of it. (Additional permissions may be written to require their own removal in certain cases when you modify the work.) You may place additional permissions on material, added by you to a covered work, for which you have or can give appropriate copyright permission.
+
+    Notwithstanding any other provision of this License, for material you add to a covered work, you may (if authorized by the copyright holders of that material) supplement the terms of this License with terms:
+        a) Disclaiming warranty or limiting liability differently from the terms of sections 15 and 16 of this License; or
+        b) Requiring preservation of specified reasonable legal notices or author attributions in that material or in the Appropriate Legal Notices displayed by works containing it; or
+        c) Prohibiting misrepresentation of the origin of that material, or requiring that modified versions of such material be marked in reasonable ways as different from the original version; or
+        d) Limiting the use for publicity purposes of names of licensors or authors of the material; or
+        e) Declining to grant rights under trademark law for use of some trade names, trademarks, or service marks; or
+        f) Requiring indemnification of licensors and authors of that material by anyone who conveys the material (or modified versions of it) with contractual assumptions of liability to the recipient, for any liability that these contractual assumptions directly impose on those licensors and authors.
+
+    All other non-permissive additional terms are considered "further restrictions" within the meaning of section 10. If the Program as you received it, or any part of it, contains a notice stating that it is governed by this License along with a term that is a further restriction, you may remove that term. If a license document contains a further restriction but permits relicensing or conveying under this License, you may add to a covered work material governed by the terms of that license document, provided that the further restriction does not survive such relicensing or conveying.
+
+    If you add terms to a covered work in accord with this section, you must place, in the relevant source files, a statement of the additional terms that apply to those files, or a notice indicating where to find the applicable terms.
+
+    Additional terms, permissive or non-permissive, may be stated in the form of a separately written license, or stated as exceptions; the above requirements apply either way.
+    8. Termination.
+    You may not propagate or modify a covered work except as expressly provided under this License. Any attempt otherwise to propagate or modify it is void, and will automatically terminate your rights under this License (including any patent licenses granted under the third paragraph of section 11).
+
+    However, if you cease all violation of this License, then your license from a particular copyright holder is reinstated (a) provisionally, unless and until the copyright holder explicitly and finally terminates your license, and (b) permanently, if the copyright holder fails to notify you of the violation by some reasonable means prior to 60 days after the cessation.
+
+    Moreover, your license from a particular copyright holder is reinstated permanently if the copyright holder notifies you of the violation by some reasonable means, this is the first time you have received notice of violation of this License (for any work) from that copyright holder, and you cure the violation prior to 30 days after your receipt of the notice.
+
+    Termination of your rights under this section does not terminate the licenses of parties who have received copies or rights from you under this License. If your rights have been terminated and not permanently reinstated, you do not qualify to receive new licenses for the same material under section 10.
+    9. Acceptance Not Required for Having Copies.
+    You are not required to accept this License in order to receive or run a copy of the Program. Ancillary propagation of a covered work occurring solely as a consequence of using peer-to-peer transmission to receive a copy likewise does not require acceptance. However, nothing other than this License grants you permission to propagate or modify any covered work. These actions infringe copyright if you do not accept this License. Therefore, by modifying or propagating a covered work, you indicate your acceptance of this License to do so.
+    10. Automatic Licensing of Downstream Recipients.
+    Each time you convey a covered work, the recipient automatically receives a license from the original licensors, to run, modify and propagate that work, subject to this License. You are not responsible for enforcing compliance by third parties with this License.
+
+    An "entity transaction" is a transaction transferring control of an organization, or substantially all assets of one, or subdividing an organization, or merging organizations. If propagation of a covered work results from an entity transaction, each party to that transaction who receives a copy of the work also receives whatever licenses to the work the party's predecessor in interest had or could give under the previous paragraph, plus a right to possession of the Corresponding Source of the work from the predecessor in interest, if the predecessor has it or can get it with reasonable efforts.
+
+    You may not impose any further restrictions on the exercise of the rights granted or affirmed under this License. For example, you may not impose a license fee, royalty, or other charge for exercise of rights granted under this License, and you may not initiate litigation (including a cross-claim or counterclaim in a lawsuit) alleging that any patent claim is infringed by making, using, selling, offering for sale, or importing the Program or any portion of it.
+    11. Patents.
+    A "contributor" is a copyright holder who authorizes use under this License of the Program or a work on which the Program is based. The work thus licensed is called the contributor's "contributor version".
+
+    A contributor's "essential patent claims" are all patent claims owned or controlled by the contributor, whether already acquired or hereafter acquired, that would be infringed by some manner, permitted by this License, of making, using, or selling its contributor version, but do not include claims that would be infringed only as a consequence of further modification of the contributor version. For purposes of this definition, "control" includes the right to grant patent sublicenses in a manner consistent with the requirements of this License.
+
+    Each contributor grants you a non-exclusive, worldwide, royalty-free patent license under the contributor's essential patent claims, to make, use, sell, offer for sale, import and otherwise run, modify and propagate the contents of its contributor version.
+
+    In the following three paragraphs, a "patent license" is any express agreement or commitment, however denominated, not to enforce a patent (such as an express permission to practice a patent or covenant not to sue for patent infringement). To "grant" such a patent license to a party means to make such an agreement or commitment not to enforce a patent against the party.
+
+    If you convey a covered work, knowingly relying on a patent license, and the Corresponding Source of the work is not available for anyone to copy, free of charge and under the terms of this License, through a publicly available network server or other readily accessible means, then you must either (1) cause the Corresponding Source to be so available, or (2) arrange to deprive yourself of the benefit of the patent license for this particular work, or (3) arrange, in a manner consistent with the requirements of this License, to extend the patent license to downstream recipients. "Knowingly relying" means you have actual knowledge that, but for the patent license, your conveying the covered work in a country, or your recipient's use of the covered work in a country, would infringe one or more identifiable patents in that country that you have reason to believe are valid.
+
+    If, pursuant to or in connection with a single transaction or arrangement, you convey, or propagate by procuring conveyance of, a covered work, and grant a patent license to some of the parties receiving the covered work authorizing them to use, propagate, modify or convey a specific copy of the covered work, then the patent license you grant is automatically extended to all recipients of the covered work and works based on it.
+
+    A patent license is "discriminatory" if it does not include within the scope of its coverage, prohibits the exercise of, or is conditioned on the non-exercise of one or more of the rights that are specifically granted under this License. You may not convey a covered work if you are a party to an arrangement with a third party that is in the business of distributing software, under which you make payment to the third party based on the extent of your activity of conveying the work, and under which the third party grants, to any of the parties who would receive the covered work from you, a discriminatory patent license (a) in connection with copies of the covered work conveyed by you (or copies made from those copies), or (b) primarily for and in connection with specific products or compilations that contain the covered work, unless you entered into that arrangement, or that patent license was granted, prior to 28 March 2007.
+
+    Nothing in this License shall be construed as excluding or limiting any implied license or other defenses to infringement that may otherwise be available to you under applicable patent law.
+    12. No Surrender of Others' Freedom.
+    If conditions are imposed on you (whether by court order, agreement or otherwise) that contradict the conditions of this License, they do not excuse you from the conditions of this License. If you cannot convey a covered work so as to satisfy simultaneously your obligations under this License and any other pertinent obligations, then as a consequence you may not convey it at all. For example, if you agree to terms that obligate you to collect a royalty for further conveying from those to whom you convey the Program, the only way you could satisfy both those terms and this License would be to refrain entirely from conveying the Program.
+    13. Use with the GNU Affero General Public License.
+    Notwithstanding any other provision of this License, you have permission to link or combine any covered work with a work licensed under version 3 of the GNU Affero General Public License into a single combined work, and to convey the resulting work. The terms of this License will continue to apply to the part which is the covered work, but the special requirements of the GNU Affero General Public License, section 13, concerning interaction through a network will apply to the combination as such.
+    14. Revised Versions of this License.
+    The Free Software Foundation may publish revised and/or new versions of the GNU General Public License from time to time. Such new versions will be similar in spirit to the present version, but may differ in detail to address new problems or concerns.
+
+    Each version is given a distinguishing version number. If the Program specifies that a certain numbered version of the GNU General Public License "or any later version" applies to it, you have the option of following the terms and conditions either of that numbered version or of any later version published by the Free Software Foundation. If the Program does not specify a version number of the GNU General Public License, you may choose any version ever published by the Free Software Foundation.
+
+    If the Program specifies that a proxy can decide which future versions of the GNU General Public License can be used, that proxy's public statement of acceptance of a version permanently authorizes you to choose that version for the Program.
+
+    Later license versions may give you additional or different permissions. However, no additional obligations are imposed on any author or copyright holder as a result of your choosing to follow a later version.
+    15. Disclaimer of Warranty.
+    THERE IS NO WARRANTY FOR THE PROGRAM, TO THE EXTENT PERMITTED BY APPLICABLE LAW. EXCEPT WHEN OTHERWISE STATED IN WRITING THE COPYRIGHT HOLDERS AND/OR OTHER PARTIES PROVIDE THE PROGRAM "AS IS" WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. THE ENTIRE RISK AS TO THE QUALITY AND PERFORMANCE OF THE PROGRAM IS WITH YOU. SHOULD THE PROGRAM PROVE DEFECTIVE, YOU ASSUME THE COST OF ALL NECESSARY SERVICING, REPAIR OR CORRECTION.
+    16. Limitation of Liability.
+    IN NO EVENT UNLESS REQUIRED BY APPLICABLE LAW OR AGREED TO IN WRITING WILL ANY COPYRIGHT HOLDER, OR ANY OTHER PARTY WHO MODIFIES AND/OR CONVEYS THE PROGRAM AS PERMITTED ABOVE, BE LIABLE TO YOU FOR DAMAGES, INCLUDING ANY GENERAL, SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES ARISING OUT OF THE USE OR INABILITY TO USE THE PROGRAM (INCLUDING BUT NOT LIMITED TO LOSS OF DATA OR DATA BEING RENDERED INACCURATE OR LOSSES SUSTAINED BY YOU OR THIRD PARTIES OR A FAILURE OF THE PROGRAM TO OPERATE WITH ANY OTHER PROGRAMS), EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+    17. Interpretation of Sections 15 and 16.
+
+    If the disclaimer of warranty and limitation of liability provided above cannot be given local legal effect according to their terms, reviewing courts shall apply local law that most closely approximates an absolute waiver of all civil liability in connection with the Program, unless a warranty or assumption of liability accompanies a copy of the Program in return for a fee.
+
+END OF TERMS AND CONDITIONS
+
+How to Apply These Terms to Your New Programs
+
+If you develop a new program, and you want it to be of the greatest possible use to the public, the best way to achieve this is to make it free software which everyone can redistribute and change under these terms.
+
+To do so, attach the following notices to the program. It is safest to attach them to the start of each source file to most effectively state the exclusion of warranty; and each file should have at least the "copyright" line and a pointer to where the full notice is found.
+
+<one line to give the program's name and a brief idea of what it does.>
+Copyright (C) <year> <name of author>
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+Also add information on how to contact you by electronic and paper mail.
+
+If the program does terminal interaction, make it output a short notice like this when it starts in an interactive mode:
+
+<program> Copyright (C) <year> <name of author>
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show w'.
+This is free software, and you are welcome to redistribute it under certain conditions; type `show c' for details.
+
+The hypothetical commands `show w' and `show c' should show the appropriate parts of the General Public License. Of course, your program's commands might be different; for a GUI interface, you would use an "about box".
+
+You should also get your employer (if you work as a programmer) or school, if any, to sign a "copyright disclaimer" for the program, if necessary. For more information on this, and how to apply and follow the GNU GPL, see <https://www.gnu.org/licenses/>.
+
+The GNU General Public License does not permit incorporating your program into proprietary programs. If your program is a subroutine library, you may consider it more useful to permit linking proprietary applications with the library. If this is what you want to do, use the GNU Lesser General Public License instead of this License. But first, please read <https: //www.gnu.org/licenses/why-not-lgpl.html>.
