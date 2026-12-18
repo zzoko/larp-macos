@@ -1,8 +1,0 @@
-# larp-macos 2.2, as Play.app's updater installs it (release/release-info.txt)
-version=2.2
-shaders=mac1
-app=Play.app
-replace=engine
-replace=LICENSE
-replace=THIRD-PARTY-NOTICES
-merge=config
