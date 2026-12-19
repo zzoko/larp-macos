@@ -47,7 +47,7 @@ The previous version is kept until the game has run once, so **Roll back** under
 <details>
 <summary><b>What does larp-macos add to larp?</b><a name="what-does-this-repository-add-to-larp"></a></summary>
 
-Larp was developed for Windows, taking the source and running it through CrossOver will result in a broken non-working title and have a ton of quirks that show up, the fixes below aim to make it work as intended and as seamless as it can be:
+Larp was developed for Windows, the unmodified source running through CrossOver will not run the title and have tons of issues, the fixes below aim to make it work as intended:
 
 - **Play.app**
   - Installation, setup and play in one app. Without it, each step is a separate Terminal job: checking the requirements, setting up the CrossOver bottle, editing the ini files and launching the game.
@@ -91,7 +91,7 @@ Larp was developed for Windows, taking the source and running it through CrossOv
 <details>
 <summary><b>Why these requirements, and why not M1 or M2</b><a name="why-these-requirements-and-why-not-m1-or-m2"></a></summary>
 
-Running the title and drawing it correctly are two different things. A build can start, reach gameplay and hold a frame rate while drawing a different picture from the console's. larp-macos's own fixes show it: the title ran here long before its depth of field stopped breaking into square patches and its shadows stopped coming out blocky. The requirements below are what it takes to draw what the console draws, not just to run.
+Running the title and drawing it correctly are two different things. A build can start, reach gameplay and hold a frame rate while drawing a different picture from the console's. larp-macos's own fixes show it: the title ran here long before its depth of field stopped breaking into square patches and its shadows stopped coming out blocky. The requirements below are what it takes to draw what the console draws, ensure it can run correctly and have the title run as close to the native version as it can.
 
 - **Apple M3 or newer:** the title's lighting is ray traced, on Series S as well as Series X. M3 was the first Mac chip with ray-tracing hardware, and also added hardware mesh shading, which the title uses heavily. M1 and M2 can only trace rays on their regular shader cores, at a fraction of the speed. Every fix here was made and tested on M3 and newer.
 - **macOS 27 or newer:** the fixes were made against macOS 27's Metal shader compiler, Rosetta and MetalFX. These change between macOS releases, so a fix made against one isn't known to hold on another. Below macOS 15, Rosetta can't run the AVX instructions the title uses at all.
@@ -99,7 +99,7 @@ Running the title and drawing it correctly are two different things. A build can
 - **Memory:** the game's memory, its translated GPU resources, D3DMetal's compiled pipelines, Wine and Rosetta all share the Mac's memory, where the console gives the game about 8 GB (Series S) or 13.5 GB (Series X) of its own. 24 GB works but swaps; the recommended sizes leave room.
 - **Apple Silicon only:** D3DMetal doesn't run on Intel Macs.
 
-So when a build is said to run on M1 or M2, the question is what it draws. Whatever the translation method, those chips have no ray-tracing hardware: the ray-traced passes either run on the shader cores, much slower, or are left out, and then every scene is lit differently from the console. The game runs, but it isn't the picture it was made to show.
+So a build running on M1 or M2 would not accurately show that. Whatever the translation method, those chips have no ray-tracing hardware: the ray-traced passes either run on the shader cores, much slower, or are left out, and then every scene is lit differently from how it was intended to look.
 
 `LARP_SKIP_CHECKS=1` (in `config/macos.ini`, or in Terminal for one launch) skips the requirement checks and continues with unmet requirements, untested.
 
