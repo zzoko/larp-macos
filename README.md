@@ -91,7 +91,7 @@ Larp was developed for Windows, the unmodified source running through CrossOver 
 <details>
 <summary><b>Why these requirements, and why not M1 or M2</b><a name="why-these-requirements-and-why-not-m1-or-m2"></a></summary>
 
-Running the title and drawing it correctly are two different things. A build can start, reach gameplay and hold a frame rate while drawing a different picture from the console's. larp-macos's own fixes show it: the title ran here long before its depth of field stopped breaking into square patches and its shadows stopped coming out blocky. The requirements below are what it takes to draw what the console draws, ensure it can run correctly and have the title runs as close to the native version as it can.
+The requirements below are what it takes to draw what the console draws, ensure it can run correctly and have the title runs as close to the native version as it can.
 
 - **Apple M3 or newer:** the title's lighting is ray traced, on Series S as well as Series X. M3 was the first Mac chip with ray-tracing hardware, and also added hardware mesh shading, which the title uses heavily. M1 and M2 can only trace rays on their regular shader cores, at a fraction of the speed. Every fix here was made and tested on M3 and newer.
 - **macOS 27 or newer:** the fixes were made against macOS 27's Metal shader compiler, Rosetta and MetalFX. These change between macOS releases, so a fix made against one isn't known to hold on another. Below macOS 15, Rosetta can't run the AVX instructions the title uses at all.
