@@ -1,11 +1,11 @@
 # larp-macos
 
 > [!IMPORTANT]
-> **No title files are included.** Bring your own legally obtained copy of the title. Play.app asks for its folder, and it runs from there, read-only.
+> No title files are included. You must bring a copy you own.
 
 Translation layer that can run an Xbox Series title on an Apple Silicon Mac.
 
-Not a fork of other Mac projects, it was started from scratch, using the original Windows source code of larp by CNF. larp-macos adds the macOS fixes larp needs to run through CrossOver Preview's D3DMetal and Rosetta 2.
+Started from scratch using the Windows source code of larp by CNF. larp-macos adds the macOS fixes larp needs to run through CrossOver Preview's D3DMetal and Rosetta 2.
 
 [What does larp-macos add to larp?](#what-does-this-repository-add-to-larp)\
 [Why these requirements?](#why-these-requirements-and-why-not-m1-or-m2)
@@ -19,11 +19,13 @@ Not a fork of other Mac projects, it was started from scratch, using the origina
 
 ## Quick start
 
+Using this translation layer is very simple, the App makes sure you meet the requirements needed then all you have do is click a single button to launch it, no manual setup or complex configuration.
+
 1. Download `larp-macos-<version>.zip` from the [latest release](https://github.com/zzoko/larp-macos/releases/latest)
    and unzip it where you want to keep it.
 2. Double-click **`Play.app`**. If macOS says it cannot verify it (a downloaded copy is not notarized): System
    Settings › Privacy & Security › Open Anyway, once.
-3. Choose the game's folder, press **Set up**, then **Play**. Anything missing shows under Status.
+3. Choose the title's folder, press **Set up**, then **Play**. Anything missing shows under Status.
 
 Mouse and keyboard work as `config/bindings.ini` binds them, and so do Xbox, DualShock 4 and DualSense pads.
 
