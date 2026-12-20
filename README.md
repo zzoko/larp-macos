@@ -9,7 +9,7 @@ Key features of this repository:
 - No setup needed, click one button and it runs on Mac.
 - No bloat, only what is needed to run the title and interact with macOS.
 - No visual downgrades or nerfing the title in any way from how it's intended to look.
-- Least stutter and display tear possible, special attention paid to how shaders are loaded and how frames are displayed with v-sync.
+- Least stutter, display tear and frame generation artifacts possible, special attention paid to how shaders are loaded, how frames are displayed with v-sync, as well as better motion vector based frame generation.
 - Aims to minimize the translation overhead where possible.
 
 > Started from scratch using the Windows source code of larp by CNF. larp-macos adds the macOS fixes larp needs to run through CrossOver Preview's D3DMetal and Rosetta 2.
