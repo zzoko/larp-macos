@@ -5,7 +5,14 @@
 
 Translation layer that can run an Xbox Series title on an Apple Silicon Mac.
 
-Started from scratch using the Windows source code of larp by CNF. larp-macos adds the macOS fixes larp needs to run through CrossOver Preview's D3DMetal and Rosetta 2.
+Key features of this repository:
+- No setup needed, click one button and it runs on Mac.
+- No bloat, only what is needed to run the title and interact with macOS.
+- No visual downgrades or nerfing the title in any way from how it's intended to look.
+- Least stutter and display tear possible, special attention paid to how shaders are loaded and how frames are displayed with v-sync.
+- Aims to minimize the translation overhead where possible.
+
+> Started from scratch using the Windows source code of larp by CNF. larp-macos adds the macOS fixes larp needs to run through CrossOver Preview's D3DMetal and Rosetta 2.
 
 [What does larp-macos add to larp?](#what-does-this-repository-add-to-larp)\
 [Why these requirements?](#why-these-requirements-and-why-not-m1-or-m2)
@@ -18,8 +25,6 @@ Started from scratch using the Windows source code of larp by CNF. larp-macos ad
 </picture>
 
 ## Quick start
-
-Using this translation layer is very simple, the App makes sure you meet the requirements needed then all you have do is click a single button to launch it, no manual setup or complex configuration.
 
 1. Download `larp-macos-<version>.zip` from the [latest release](https://github.com/zzoko/larp-macos/releases/latest)
    and unzip it where you want to keep it.
