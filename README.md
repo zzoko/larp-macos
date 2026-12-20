@@ -24,6 +24,13 @@ Key features of this repository:
   <img alt="Mac: Apple M3 or newer (enforced), M5 Pro or better recommended. Memory: 24 GB or more; recommended 32 GB for Series S, 48 GB for Series X. macOS: 27 or newer (enforced), tested with 27.2.1. CrossOver: Preview 27.0.0.41428 or newer with D3DMetal 4 or newer (enforced), tested with Preview 27.0.0.41428 and D3DMetal 4.0b4. python3: Apple's Command Line Tools (xcode-select --install) or Homebrew's; setup checks and offers it. Title: your own Xbox Series files at the supported build (enforced)." src="docs/requirements-light.svg" width="100%">
 </picture>
 
+## Performance
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/performance-dark.svg">
+  <img alt="Average FPS on the Series S profile at 1920x1080 in the open world, lower or higher depending on scene. MacBook Pro, M5 (10-core GPU, 4S + 6E CPU): about 15, 30 with frame generation. MacBook Pro, M5 Pro (20-core GPU, 6S + 12P CPU): about 25, 50 with frame generation. The Series S/X consoles run at 30." src="docs/performance-light.svg" width="100%">
+</picture>
+
 ## Quick start
 
 1. Download `larp-macos-<version>.zip` from the [latest release](https://github.com/zzoko/larp-macos/releases/latest)
