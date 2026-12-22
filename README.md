@@ -21,7 +21,7 @@ Key features of this repository:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/requirements-dark.svg">
-  <img alt="Mac: Apple M3 or newer (enforced), M5 Pro or better recommended. Memory: 24 GB or more; recommended 32 GB for Series S, 48 GB for Series X. macOS: 27 or newer (enforced), tested with 27.2.1. CrossOver: Preview 27.0.0.41428 or newer with D3DMetal 4 or newer (enforced), tested with Preview 27.0.0.41428 and D3DMetal 4.0b4. python3: Apple's Command Line Tools (xcode-select --install) or Homebrew's; setup checks and offers it. Title: your own Xbox Series files at the supported build (enforced)." src="docs/requirements-light.svg" width="100%">
+  <img alt="Mac: Apple M3 or newer (enforced), M5 Pro or better recommended. Memory: 24 GB or more; recommended 32 GB for Series S, 48 GB for Series X. macOS: 27 or newer (enforced), tested with 27.2.1. CrossOver: Preview 27.0.0.41428 or newer with D3DMetal 4 or newer (enforced), tested with Preview 27.0.0.41428 and D3DMetal 4.0b4. Title: your own Xbox Series files at the supported build (enforced)." src="docs/requirements-light.svg" width="100%">
 </picture>
 
 ## Performance
@@ -137,8 +137,7 @@ Play.app        the launcher: setup the first time, then play; installs updates
 config/         everything you may edit (updates keep your changes)
   macos.ini       the game's folder, the console, the CrossOver app, and every launcher switch (commented out
                   with its default)
-  options.ini     larp's options: the output size, the add-ons you own, the stream budget (its frame_rate is
-                  not used on the Mac: the cap is the in-game F10 menu's)
+  options.ini     larp's options: the output size, the add-ons you own, the stream budget
   bindings.ini    mouse and keyboard: what each key and button does, and the mouse's sensitivity
 user/           made at the first launch: everything the game writes, data/ (saves, F10 settings), cache/, logs/
 engine/         nothing to edit: an update replaces it whole
@@ -150,8 +149,7 @@ engine/         nothing to edit: an update replaces it whole
     lib*.dll        the GCC and mingw-w64 runtime libraries larp-mac.exe needs
     maskfix*        the launch helper; preload/ holds Microsoft's d3dcompiler_47 it loads
     shader-replace/ replacement shaders for D3DMetal's view heap (ray tracing)
-    src/            the checks Play.app shows (status.sh, require.sh) and two helpers run.sh uses
-                    (find-sites.py, set-icon.py)
+    src/            the checks Play.app shows (status.sh, require.sh) and set-icon.py, the running game's icon
 LICENSE, THIRD-PARTY-NOTICES   larp-macos's license, and the licenses of the parts from others
 .larp-macos-release            what this release is, for Play.app's updater
 ```
