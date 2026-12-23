@@ -97,7 +97,7 @@ Larp was developed for Windows, the unmodified source running through CrossOver 
   - larp's stand-ins for the console's hardware (audio decoding, storage, the GPU's front end) run ahead of the game's job workers.
   - The game's threads share the cores at one priority, its real-time audio above, since a Mac can't give them cores of their own as the console does.
   - Opus audio is decoded beside the game's audio thread, as the console's audio unit does.
-- **Speed-up (on by default; a switch in Play.app)**
+- **Speed-up (on by default)**
   - The console processor's own instructions run without exceptions, and its waits for the GPU sleep instead of spinning.
 
 </details>
