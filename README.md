@@ -39,7 +39,7 @@ Key features of this repository:
    Settings › Privacy & Security › Open Anyway, once.
 3. Choose the title's folder, press **Set up**, then **Play**. Anything missing shows under Status.
 
-Mouse and keyboard work as `config/bindings.ini` binds them, and so do Xbox, DualShock 4 and DualSense pads.
+Mouse and keyboard work as `user/controls.ini` binds them, and so do Xbox, DualShock 4 and DualSense pads.
 
 > [!WARNING]
 > Settings under the **Untested** tab in the F10 debug menu can cause graphics issues. I recommend not changing them from what the console uses.
@@ -48,8 +48,8 @@ Mouse and keyboard work as `config/bindings.ini` binds them, and so do Xbox, Dua
 
 Play.app updates itself: under **Updates**, choose how often it checks, or press **Check now**. An update replaces Play.app and `engine/`, and leaves your files as they are:
 
-- `user/`, your saves, compiled shaders and logs, is never touched.
-- `config/` keeps your changes; settings new in a release are added at the end of your files, commented out with their defaults.
+- `user/`, your settings, saves, compiled shaders and logs, is never touched.
+- `config/`, where the settings were up to 3.0, is carried over into `user/` when Play.app first opens.
 
 The previous version is kept until the game has run once, so **Roll back** under **Updates** can put it back if it doesn't start.
 
@@ -65,7 +65,7 @@ Larp was developed for Windows, the unmodified source running through CrossOver 
 
 - **Play.app**
   - Installation, setup and play in one app. Without it, each step is a separate Terminal job: checking the requirements, setting up the CrossOver bottle, editing the ini files and launching the game.
-  - Runs the game with its folder read-only and no network. Settings are in `config/`; saves, compiled shaders and logs in `user/`.
+  - Runs the game with its folder read-only and no network. Settings, saves, compiled shaders and logs are in `user/`.
   - Installs updates itself, keeping your settings and saves.
 - **Loading and stability**
   - Live memory views are no longer unmapped to join or cut them (loading crash).
@@ -115,7 +115,7 @@ The requirements below are what it takes to draw what the console draws, ensure 
 
 So a build running on M1 or M2 would not accurately show that. Whatever the translation method, those chips have no ray-tracing hardware: the ray-traced passes either run on the shader cores, much slower, or are left out, and then every scene is lit differently from it was intended to look like.
 
-`LARP_SKIP_CHECKS=1` (in `config/macos.ini`, or in Terminal for one launch) skips the requirement checks and continues with unmet requirements, untested.
+`LARP_SKIP_CHECKS=1` (in `user/settings.ini`, or in Terminal for one launch) skips the requirement checks and continues with unmet requirements, untested.
 
 </details>
 
@@ -134,12 +134,12 @@ So a build running on M1 or M2 would not accurately show that. Whatever the tran
 
 ```
 Play.app        the launcher: setup the first time, then play; installs updates
-config/         everything you may edit (updates keep your changes)
-  macos.ini       the game's folder, the console, the CrossOver app, and every launcher switch (commented out
-                  with its default)
-  options.ini     larp's options: the output size, the add-ons you own, the stream budget
-  bindings.ini    mouse and keyboard: what each key and button does, and the mouse's sensitivity
-user/           made at the first launch: everything the game writes, data/ (saves, F10 settings), cache/, logs/
+user/           made at the first launch, never touched by an update
+  settings.ini    the game's folder, the console, the output size, the add-ons you own, the stream budget, and any
+                  launcher switch you add
+  controls.ini    mouse and keyboard: what each key and button does, and the mouse's sensitivity
+  photos/         the photos you take in photo mode
+  data/           everything else the game writes (saves, F10 settings); beside it cache/ and logs/
 engine/         nothing to edit: an update replaces it whole
   bin/            larp's runtime files from its release package (DLSS, FSR, SDL3, D3D12, MSVC)
   macos/          the macOS layer
