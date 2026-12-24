@@ -24,7 +24,7 @@ Translation layer that runs Xbox Series code on an Apple Silicon Mac.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/performance-dark.svg">
-  <img alt="Average FPS on the Series S profile at 1920x1080 in the open world, lower or higher depending on scene. MacBook Pro, M5 (10-core GPU, 4S + 6E CPU): about 15, 30 with frame generation. MacBook Pro, M5 Pro (20-core GPU, 6S + 12P CPU): about 25, 50 with frame generation. The Series S/X consoles run at 30." src="docs/performance-light.svg" width="100%">
+  <img alt="Average FPS on the Series S profile at 1920x1080 in the open world, lower or higher depending on scene. MacBook Pro, M5 (10-core GPU, 4S + 6E CPU): about 20, 40 (2x) with frame generation. MacBook Pro, M5 Pro (20-core GPU, 6S + 12P CPU): about 35, 70 (2x) with frame generation. The Series S/X consoles run at 30." src="docs/performance-light.svg" width="100%">
 </picture>
 
 ## Quick start
