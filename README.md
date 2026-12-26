@@ -59,7 +59,7 @@ Mouse and keyboard follow `user/controls.ini`; Xbox, DualShock 4 and DualSense p
 <details>
 <summary><b>How does larp-macos develop from larp?</b><a name="what-does-this-repository-add-to-larp"></a></summary>
 
-Larp was developed for Windows, the unmodified source running through CrossOver won't run the title correctly; the fixes below aim to make it work as intended. This is not a full list of changes, only some noteworthy ones:
+Larp was developed for Windows, the unmodified source running through CrossOver won't run the title correctly; the additions introduced below for macOS aim to make it work as expected and improve performance and seamless setup. This is not a full list, only some noteworthy ones:
 
 - **Play.app**
   - Installation, setup and play in one app. Without it, each step is a separate Terminal job: checking the requirements, setting up the CrossOver bottle, editing the ini files and launching the title.
