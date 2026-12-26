@@ -9,6 +9,8 @@ That is part of why newer versions of larp-macos are released without source. Ve
 
 </details>
 
+<h2></h2>
+
 Translation layer that runs Xbox Series code on an Apple Silicon Mac.
 
 **No title files, assets or code of any kind are included, linked or downloaded.** Not affiliated with Microsoft or any title's developer or publisher.
