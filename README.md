@@ -1,16 +1,5 @@
 # larp-macos
 
-<details>
-<summary><b>Why the macOS development has become closed source</b></summary>
-
-WinMac includes code ported from larp-macos. The original commits credited this project, but those credits were purposefully removed, along with the names of other projects it drew from, including larp, VODKA and dualsense-ps5-parity. I raised this with the maintainer and it was not resolved.
-
-That is part of why newer versions of larp-macos are released without source. Versions up to 2.0 were released under GPL-3.0-or-later, and that license still applies to existing copies and forks.
-
-</details>
-
-<h2></h2>
-
 Translation layer that runs Xbox Series code on an Apple Silicon Mac.
 
 **No title files, assets or code of any kind are included, linked or downloaded.** Not affiliated with Microsoft or any title's developer or publisher.
